@@ -1,0 +1,7 @@
+title: "Key Schedules"
+tooltip: |
+  Fill a key schedule from Excel, or give rooms and areas their key by name, in one window.
+
+  Lists every key that is added, changed or deleted before anything happens.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/rooms-and-doors/key-schedules"

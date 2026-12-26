@@ -1,0 +1,5 @@
+title: "Transfer\nStandards (old)"
+tooltip: |
+  Copy selected host types and standards from another open Revit project.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/transfer-standards"
+author: "Jason Tian"

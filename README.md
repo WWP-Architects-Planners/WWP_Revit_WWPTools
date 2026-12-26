@@ -18,4 +18,6 @@ Version 1.5.0 is the final transition MSI release. New installs and future updat
 
 ## Updates
 
-Use pyRevit Extension Manager or the `Update WWPTools` command in the WWPTools ribbon. The update command requires the extension to be installed as a Git clone.
+In Revit: WWPTools > Clean Up and Help > About > Check for updates. The update downloads while you work and installs when Revit is closed. pyRevit Extension Manager works too.
+
+The windows are a program of their own. The first tool you open downloads it from the releases of this repository, once for each version.

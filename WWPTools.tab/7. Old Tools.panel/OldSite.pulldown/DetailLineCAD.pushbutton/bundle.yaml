@@ -1,0 +1,5 @@
+title: "CAD Line \nTool (old)"
+tooltip: |
+  Convert a layer of CAD lines to mapped revit Detail lines as a group for each selected layer
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/cad-line-tool"
+author: "Jason Tian"

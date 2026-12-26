@@ -1,0 +1,8 @@
+title: "Import from\nExcel (old)"
+tooltip: |
+  Import an Excel workbook into a key schedule for any category supported by Revit, including Doors. Supports categories are excluded.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/import-key-schedule/import-from-excel"
+author: "Jason Tian"
+
+
+

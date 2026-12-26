@@ -1,0 +1,5 @@
+title: "Fire Rating (old)"
+tooltip: |
+  Create lines from fire rating of walls based on their center lines
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/fire-rating-tool"
+author: "Jason Tian"

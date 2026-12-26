@@ -34,6 +34,7 @@ except Exception:
     urllib_parse.urlparse = _urlparse_compat.urlparse
     urllib_parse.parse_qs = _urlparse_compat.parse_qs
     urllib_parse.parse_qsl = _urlparse_compat.parse_qsl
+    urllib_parse.urljoin = _urlparse_compat.urljoin
 
 
 try:
@@ -43,7 +44,33 @@ except Exception:
 
 
 Request = urllib_request.Request
-urlopen = urllib_request.urlopen
+
+
+def _moved(request, place):
+    """The same request at the new address."""
+    if isinstance(request, string_types):
+        return urllib_parse.urljoin(request, place)
+    address = urllib_parse.urljoin(request.get_full_url(), place)
+    return Request(address, request.data, dict(request.headers))
+
+
+def urlopen(request, *args, **kwargs):
+    """Opens a web address, also when the server has moved for good.
+
+    urllib2 of IronPython and Python before 3.11 do not follow the answers 307 and 308. Canada's server of
+    ground heights answers so for its old address.
+    """
+    for _ in range(4):
+        try:
+            return urllib_request.urlopen(request, *args, **kwargs)
+        except Exception as ex:
+            headers = getattr(ex, "headers", None) or getattr(ex, "hdrs", None)
+            place = headers.get("Location") if getattr(ex, "code", None) in (307, 308) and headers else None
+            before = request if isinstance(request, string_types) else request.get_full_url()
+            if not place or (before.startswith("https:") and place.startswith("http:")):
+                raise
+            request = _moved(request, place)
+    return urllib_request.urlopen(request, *args, **kwargs)
 
 
 def read_config_file(parser, file_obj):

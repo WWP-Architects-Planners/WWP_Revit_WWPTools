@@ -1,0 +1,7 @@
+title: "Family\nSwapper"
+tooltip: |
+  Replace a family by another one and keep its values.
+
+  Finds the matching types and parameters by name, lists every sheet or element, and says which values would be lost.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/edit/family-swapper"

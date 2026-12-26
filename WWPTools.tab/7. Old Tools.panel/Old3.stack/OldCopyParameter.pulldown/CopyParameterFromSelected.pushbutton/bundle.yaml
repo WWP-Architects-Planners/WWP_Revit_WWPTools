@@ -1,0 +1,5 @@
+title: "Copy Parameter From Selected (old)"
+tooltip: |
+  Copy and transform a parameter value across the currently selected elements.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/copy-parameter/copy-parameter-from-selected"
+author: "Jason Tian"

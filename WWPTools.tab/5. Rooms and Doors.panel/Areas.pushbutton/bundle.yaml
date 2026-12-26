@@ -1,0 +1,7 @@
+title: "Areas"
+tooltip: |
+  Make area plans from rooms, or copy one area scheme to another: lines, areas, values, tags and colors.
+  
+  Shows for every level what is there and what will happen, and does not make a second set of areas on top of the first.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/rooms-and-doors/areas"

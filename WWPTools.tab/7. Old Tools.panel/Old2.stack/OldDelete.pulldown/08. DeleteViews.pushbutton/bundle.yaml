@@ -1,0 +1,4 @@
+title:  "Delete Unused Views (old)"
+tooltip: |
+  cleanup all the views that are not on sheets
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/4-sheets/sheets-views-manager/delete-unused-views"

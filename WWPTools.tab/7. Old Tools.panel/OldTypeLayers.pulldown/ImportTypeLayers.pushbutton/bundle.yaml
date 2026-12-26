@@ -1,0 +1,5 @@
+title: "Import\nType Layers (old)"
+tooltip: |
+  Import type layer data from Excel and update wall, floor, and roof types.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/type-layers/import-type-layers"
+author: "Jason Tian"

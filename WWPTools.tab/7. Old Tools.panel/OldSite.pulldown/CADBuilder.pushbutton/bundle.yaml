@@ -1,0 +1,5 @@
+title: "CAD Builder (old)"
+tooltip: |
+  Create random-height massing from selected CAD layers.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/context-builder/cad-builder"
+author: "Jason Tian"

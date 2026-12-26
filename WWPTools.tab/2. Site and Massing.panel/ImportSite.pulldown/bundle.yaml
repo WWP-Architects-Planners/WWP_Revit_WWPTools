@@ -1,0 +1,8 @@
+title: "Import\nSite"
+tooltip: |
+  Bring in buildings and site information from files and maps.
+author: "Jason Tian"
+layout:
+  - "SiteData"
+  - "InstallQGISExporter"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/import-site-data"

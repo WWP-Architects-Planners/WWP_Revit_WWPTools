@@ -1,0 +1,10 @@
+title: "Mass\nTools (old)"
+tooltip: |
+  Tools for syncing Mass parameters to Mass Floors and publishing Mass Floor metrics back to Mass parameters.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/sync-mass-tool"
+author: "Jason Tian"
+layout:
+  - "SyncMass"
+  - "PublishLevelCounts"
+  - "DirectShapeToMass"
+  - "MassToInPlace"

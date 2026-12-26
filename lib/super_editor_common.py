@@ -122,6 +122,10 @@ def _source_label(scope_key):
 
 
 def _get_name(element):
+    if isinstance(element, DB.SpatialElement):
+        # Name of a room, area or space is "name number"; writing that back would double the number.
+        param = element.get_Parameter(DB.BuiltInParameter.ROOM_NAME)
+        return (param.AsString() or "") if param is not None else ""
     # DB.Element.Name getter is write-only (CanRead=False) for FamilySymbol in some
     # IronPython 3 / Revit builds. Fall back to the built-in parameter for types.
     try:
@@ -152,6 +156,9 @@ def _get_name(element):
 def _set_name(element, name):
     if isinstance(element, DB.Category):
         _rename_line_style(element, name)
+        return
+    if isinstance(element, DB.SpatialElement):
+        element.get_Parameter(DB.BuiltInParameter.ROOM_NAME).Set(name)
         return
     try:
         element.Name = name
@@ -211,7 +218,7 @@ def _is_in_group(element):
 def _build_new_name(current, find_text, replace_text, prefix, suffix):
     new_name = current
     if find_text:
-        new_name = re.sub(re.escape(find_text), replace_text, new_name, flags=re.IGNORECASE)
+        new_name = re.sub(re.escape(find_text), lambda _match: replace_text, new_name, flags=re.IGNORECASE)
     if prefix:
         new_name = "{}{}".format(prefix, new_name)
     if suffix:

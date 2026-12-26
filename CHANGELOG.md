@@ -5,7 +5,198 @@ All notable changes to WWPTools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-26
+
+### Added
+- **New look for all windows**, in the WW+P colors. Windows are light; the button at the top right changes all of them to dark, or to the look of Revit.
+- **New ribbon icons**: every button shows the same picture as its window, on a tile in the color of its panel. The buttons in Old Tools keep their old icons.
+- **The same places in every tool**: commands at the top left, search at the top right, the result in the middle, settings at the right, the one main button at the bottom right.
+  - Tools with several jobs have a tab for each: Doors, Levels and Views, Key Schedules, Type Layers, Parking, Mass Values, Copy and Renumber, Super Editor, From CAD.
+  - Check-ups start with cards that count what they found: Check Title Blocks, Fix Angles, Project Cleaner, Clean Up Sheets and Views, Fire Rating Lines. Click a card to see only that.
+- **Check Title Blocks**: the parameters it uses are always in sight at the right. With one card chosen, only that check is corrected.
+- **One export tool.** Print and Export makes every file that is given out: PDFs and DWGs of sheets, one PDF with all sheets, and now also a 3D DWG, an IFC and an NWC of the model (also of the existing building). PD Export is not needed any more; it is in Old Tools.
+  - A **setup** keeps all choices under a name: on your PC, or in the model for the whole team. **GTAA Submission** and **GTAA Weekly** are ready to use, and a GTAA model opens with GTAA Submission.
+  - Several sheet sets can go into one delivery: **Several sheet sets…** under "Sheets to show". A GTAA model asks once which ones belong to it, because a model can have a set for each building.
+  - The 3D files take the view 3D_COORD (or 3D_COORD_EXISTING) by themselves. When a model has no such view, the window asks once and remembers the answer.
+  - The files can go into the folders 2D_Sheets and 3D_Models. Every run gets its own folder, or replaces the files of the last time, or moves them to a folder _previous.
+  - An older file stays until the whole new one is next to it, so a network drive that drops off costs nothing. The window looks before the start whether it can save there, and waits up to two minutes when the folder is away during a run.
+  - **Start later** makes the sheets that were ticked, for the model that was open, whatever is in front in Revit at that time. A model that was closed or a sheet that went away is named, and the rest is made.
+  - What a model lacks is said before the start: the sheet set, the DWG or PDF setup, or an IFC setting that cannot be followed. A GTAA model without its DWG setup makes nothing until another one is chosen.
+  - All of this works for every project, not only for GTAA.
+- **Print and Export knows GTAA models.** Without typing anything, files get the names of the PDF setup PDF_TAXONOMY in the model (L-AC-IC-PD-F0141-ARC0-DRG-10101), the same as in the title block. "Insert" offers the names of every PDF setup.
+  - Sheet collections (Revit 2025) can be chosen under "Sheets to show" and are named with every sheet. A sheet index works when two collections have the same sheet number.
+  - A name in the Excel list is never given to another sheet that only has the same title, or the same number in another collection.
+- **"Sandbox_" and the user name are left out** wherever a tool makes a file name from the name of the model, also in PD Export.
+- **Color Schemes**: area types are shown by name. Between two area schemes, colors go to the type of the same name; before, types were added that Revit then dropped, and they were counted as added.
+- **Context Builder** stays in its own window until the end: Revit no longer opens a preview, a box with hundreds of warnings and a report. The window says what was imported.
+- **Fix Angles** also turns reference planes, and says which lines stay as they are at a round angle.
+- **Fire Rating Lines** says when lines get a style without FRR in its name, because those cannot be found again to replace or remove them.
+- **Warnings of Revit no longer stop a change.** Before, one warning (two areas in one region, for example) took the whole change back without telling why. The change is now made, and the window shows what Revit warned about. An error still takes the change back, and its text is shown.
+- **Excel Export**: the list at the left, the first rows of the chosen export in the middle, its settings at the right.
+  - The rows appear by themselves. Click a heading to move or remove that column; "Add columns" lists the parameters.
+  - An export without an Excel file goes into a workbook called like the model, in Documents. Type or choose another one to change that.
+  - New export "with the columns of a schedule": takes over the category and the columns in one step, and says which ones only the schedule itself can work out.
+- **Shared Parameters** (Project Setup): one window instead of Bulk Import Shared Parameters and Create Template. It lists what is new, there already or changing. Categories that a parameter has always stay, and so does "vary by group instance", which the older tool switched off.
+- **Transfer Standards** (Project Setup): all kinds in one searchable list, from another open model or a link, with what is new or different. Project information is no longer overwritten unseen.
+- **Project Upgrader** (Project Setup): lists each file with its version, saves copies to another folder, and has progress and Stop. Originals are replaced only when asked for, and never when Revit had to solve errors on the way.
+- **Line Types** (Project Setup, was Add Line Type): every new or changed line pattern and line style is listed first. Lengths in mm or inches are read as such, and Excel is not needed.
+- **Levels and Views** (Project Setup): one window instead of Levels Setup, Views Creator and Propagate Views. The levels are set up in a section: it starts with FLOOR 01 at the project origin, + adds a level on top, below or in between, and "Typical" makes a line stand for many floors, such as FLOOR 03-50. Names and numbers follow by themselves, also with FLOOR GR or a mezzanine. Levels that are in the model already become the levels of the drawing, with their plans; the ones without a place are listed before they are deleted.
+  - Type a number of floors, heights or a name; every level is listed before it is made, moved, renamed or deleted, and names can be typed over. Before a level is deleted, the window says how many views and elements go with it.
+  - Makes floor, ceiling and area plans for the ticked levels, or repeats the views of another level with type, template and settings. Views that are there are not made twice.
+- **Type Layers** (Project Setup): one window instead of Export Type Layers, Import Type Layers and Export Materials JSON.
+  - Shows old and new layers of every type before an import, and says per type what is wrong. Core, wrapping and decks stay as they are; the older import lost them.
+  - Older workbooks still work, also those with thicknesses in feet. Missing materials can be made, replaced or left by category.
+- **Mass Values** (Site and Massing): one window instead of Sync Mass and Publish Level Counts. Lists the old and new value for every mass, from masses to their floors or back. IFC numbers are no longer copied to mass floors.
+- **Convert Masses** (Site and Massing): one window instead of DirectShape To Mass and Mass to In-Place. Says what is kept and lost, and marks what was converted before. Two parts of the same size no longer become one.
+- **Floor Heights** (Site and Massing): one window instead of Fix Floor Heights, with a plan of the points. The unit of the file is found by itself. Floors that were shaped before now get the right heights; the older tool set wrong ones.
+- **Random Planting** (Site and Massing): one window instead of Random Tree. The same number gives the same arrangement again, and trees no longer grow with every run.
+- **From CAD** (Site and Massing): one window instead of CAD Builder and CAD Line Tool. Tick the layers of a drawing and make masses with random heights from closed outlines, or detail lines with a line style for each layer. Everything is listed first, and earlier masses of the same layers can be replaced.
+- **Import Site Data** (Site and Massing): one window instead of Building Importer and QuickOSM Urban. It recognises the file, shows what is in it and where, and updates an earlier import instead of doubling it. Buildings now follow the true north of the project.
+- **Color Schemes** (Edit): one window instead of Copy Within Model, Export to Excel and Import from Excel.
+  - Every entry is shown with its old and new color before anything changes. Workbooks of the older tool still work.
+  - Says which entries Revit keeps because they are in use. Colors that Revit changes by itself on the way are put back.
+- **Match Property** (Edit): new window that follows the selection and shows for each value how many elements differ. It no longer copies the IFC number from one element to another.
+- **Family Swapper** (Edit): new window that matches types and parameters by name, lists every sheet or element, and says which values would be lost. Names that the new family does not have are asked for in a popup, which opens again with "Match names". One undo step instead of batches.
+- **Fix Angles** (Clean Up and Help): one window instead of the Round Angles buttons. It lists walls, grids and other lines that are slightly off, with the angle before and after. Straight grids stay as they are when only one is crooked.
+- **Project Cleaner** (Clean Up and Help): one window that lists what can be removed from the model, and which local copies of cloud models and journals can go. Copies and journals that changed in the last 30 days (or as many as you type) stay, and so do the copies of a Revit version that is open; the older Delete Local Files deleted them too. An older copy is ticked also when it holds changes that were never synced, so the window warns about that and asks before it deletes. Temporary files are not touched.
+- **Print and Export** (Sheets and Export): one window instead of Print Sheets, Combined Print Set and PD Export.
+  - Tick sheets, or choose a sheet set or sheet index, from the open model, its links, other open models or a model on disk. Drag sheets to change their order.
+  - Makes a PDF for each sheet, one PDF with all of them and a bookmark for each, and a DWG for each sheet, in one go.
+  - Every file name is shown before anything is made, and names that are empty or used twice are marked. Patterns and Excel or csv lists of the older tool still work; missing sheets can be added to a list without touching names that are there.
+  - Works sheet by sheet with progress and Stop. One sheet that fails no longer stops the others.
+  - Start later stays, now with a tick box for the sync with central that the older tool did without asking.
+- **Check Title Blocks** (Sheets and Export): one window instead of Titleblock Updater and Manual Rev updater. It opens with the sheets whose title block is not right, with the old and the new value: scale, true and project north, arrows on or off, and revisions as text. Tick the sheets and correct them in one step.
+  - The parameters of the title block are found by themselves, also when a model has several title blocks. They can be chosen by hand under Title block parameters.
+  - An arrow that is off on every sheet counts as not used. When the plans of a sheet point in different directions, both arrows go off, as before, and the window says so.
+  - Revisions as text fill the columns strictly in order. The older tool could put a later revision before an earlier one. A list typed by hand on a sheet without revisions is left alone.
+- **New Sheet from Views** (Sheets and Export): one window instead of Lay Views on Sheet. Views are arranged in the area that other sheets with the same title block use, so the strip with the project data stays free. They snap in line while dragging, and views that overlap or do not fit are marked. Views that are on a sheet already are not listed.
+- **Marketing and Key Plans** (Rooms and Doors): one window instead of Make Marketing Views and Make KeyPlans. Choose the suites of an area plan and see every sheet number, name and entry door before anything is made.
+  - The entry is the door that really leads out of the suite. The older tool took the nearest door with "entry" in its name, which could be the neighbour's, and turned the plan the other way round when a door was flipped.
+  - "Make it again" deletes only sheets that hold nothing but plans made by this tool. The older tool deleted any sheet with that number, and left its views behind.
+  - One suite that cannot be made no longer stops the others. Only view templates that fit an area plan are offered.
+- **Install QGIS Exporter** (Site and Massing, Import Site): a button of its own to put the QuickOSM Urban exporter into QGIS or update it, in every QGIS profile. Before, it needed a Shift-click on QuickOSM Urban, which nobody could see.
+- **Context Builder draws real property lines** ("Lots (property lines)") for Toronto, Mississauga, York Region and Oshawa, from the open data of the city: one shape for each lot in the category Site, with the area, the lot number, and the address where the city publishes it. The window says before the import where they come from and how many there are. A second import replaces them.
+- **Options of the older tools that were missing in the new windows are back:**
+  - Print and Export: choose a paper size for the PDFs (sheets are fitted, for example A1 on A3) or a PDF export setup of the model; save file name patterns under a name; see, filter and sort by the revision of every sheet; copy the file names for a transmittal.
+  - Excel Export: "Add columns" ticks many columns at once and can show only what can be edited. The list of exports can be saved to a file and loaded in another project, also files of the older tools.
+  - Mass Stats: load the UK unit mix from an Excel file; the exported sheet Floors shows for every floor whether it counts, with key, areas and units; a saved set also brings back whether linked models are counted.
+  - Color Schemes: copy a whole scheme onto another one, with the parameter it colors by and its ranges.
+  - Clean Up Sheets and Views: delete only the views of a sheet and keep the sheet; find views by the sheet they are on.
+  - Check Title Blocks: one value can fill several parameters ("Also fill"), for title blocks with two arrows or scales. Long revision descriptions get line breaks, so each date stays beside its description.
+  - Fire Rating Lines: "No line" for a rating; area plans and structural plans; lines in drafting views can be removed and converted.
+  - Fix Angles: "Show" selects the floor, roof, ceiling or wall that a sketch line belongs to.
+  - Copy View Filters: tick all shown views at once, and search by kind of view.
+  - Key Schedules: column choices can be saved to a file and are offered in the next model.
+  - Parking: a button deletes the stalls of a room without placing new ones; stalls on a ramp count with the rooms under them.
+  - Doors: leave out doors by words in their type name; type the exact name of a new type; change only the width or only the height.
+  - Convert Masses: lists the buildings of the UK import and of the QGIS package too.
+- **The help link of every button** opens its page in the new WWPTools chapter of the guidebook.
+
+- Web and UK Context Builder: address, map data, ground heights and building heights now download behind a progress window with **Cancel**, instead of freezing Revit. The import itself shows pyRevit's progress bar.
+- **Copy and Renumber** (Sheets and Export): one window instead of Sheet Duplicator, Views Duplicator and Sheets Renumber. It starts with what is selected in Revit, copies any number of sheets or views at once, and shows every new number and name, which can be typed over, before anything changes. A copied sheet keeps its title block, parameters and viewport settings. The older Lay Views on Sheet, which New Sheet from Views replaces, is in Old Tools under Lay Out and Update Sheets (old).
+- **Areas** (Rooms and Doors): one window instead of Area Plan Duplicator and Room to Area Boundaries. Makes area plans from rooms or from another area scheme and shows for every level what is there and what will happen. A missing area plan is made. Tags take the type and place of the plan they are copied from.
+- **Key Schedules** (Rooms and Doors): one window instead of Import from Excel and Map by Name. The first time, a popup asks which column goes to which parameter; "Match columns" opens it again. It lists every key that is added, changed or deleted, with the old and the new value, before anything happens. It reads the workbook while it is open in Excel and follows when it is saved again.
+  - Unused keys that are not in the workbook are deleted only when asked for; the older tool deleted them without a word.
+  - Lengths and other values with a unit are read in the unit of the project. The older tool took 2500 as 2500 feet.
+  - "Saleable" and "Salable" columns find their parameter. No parameter goes to two columns.
+  - Keys by name: one line for each room name, with the key to choose when several fit. Rooms that have another key already stay as they are, unless asked for.
+  - Column choices saved by the older tool still work.
+- **Parking** (Rooms and Doors): one window instead of Parking Generator and Parking Count. Fills a room or area with stalls and draws the layout while you type, with the number of stalls for both kinds of layout. Several stall types with their own size, and the stalls that are there now can be deleted or kept. The second job writes the number of stalls into rooms or areas, for the open view or the whole model, and lists only what changes.
+- **Doors** (Rooms and Doors): one window instead of four buttons. Door marks from room numbers, fire and sound ratings from walls to doors, and new door sizes, several at once. For the whole model, the open view or the selected doors, with every change listed first. Doors that get nothing are counted and can be selected in Revit.
+- **Super Editor** (Edit): one window for names, parameter values and worksets, of the selection or the whole model. Every change is listed while you type, and each line can be switched off. It also does what Copy Parameter did (start from another parameter), and says per line why Revit refused a change.
+- **Copy View Filters** (Edit): one window instead of three buttons: from any view or template to any number of others. Views whose view template decides the filters are left alone, unless you choose to take the template off.
+- **Clean Up Sheets and Views** (Clean Up and Help): one window instead of seven delete buttons. Filter by any project parameter, or list what is not on a sheet; views can go along with their sheet unless another sheet uses them. Revit first tries the deletion and takes it back, so you see everything that would go before you confirm.
+- **Fire Rating Lines** (Rooms and Doors): one window instead of six buttons: draw for the selection, the open view or several FRR views, replace, remove, and convert to detail items.
+- **Context Builder** (Site and Massing): one window with a map for every country, instead of Web and UK Context Builder. Search an address, type coordinates, click the map or use the project's location; the source of the ground heights follows from the place. The import in Revit makes the same as before, without a preview. The two older buttons stay, marked "(old)"; the new window needs them on the ribbon.
+- **Excel Export** (Sheets and Export): one window and one list for schedules and categories, instead of By Schedule and By Category. Saved sets of both tools are in the list without importing, on this PC or shared in the model, and still work in the old buttons. It shows a preview of the rows, says what is missing before you export, writes each workbook once, and leaves Revit free in between. Two exports can no longer overwrite each other on the same sheet. The two older buttons stay, marked "(old)", until the new one has been checked in practice.
+- Excel Export: the list is kept in the model by default, so the team shares it. The parameter for it (`! P_STATS_Export_Text` on Project Information) is added by itself at the first save when the model does not have it, with the definition of the office's shared parameter file, or else always the same GUID instead of a new one for every model. A list that is only on this PC is shown and can be saved in the model with one click.
+- Excel Export: the ElementId column is filled, where one element matches the row. In the older tools it is always empty, because they ask Revit for something it does not offer (#19).
+- **Mass Stats** (Sheets and Export): one window for filters, selection, the UK and the Canada calculation. It is a program of its own, so Revit stays free while it is open; it follows the Revit selection and mass edits by itself, and without Revit it shows the last model it read. The first use downloads the WWPTools app (about 90 MB). The three older buttons stay, marked "(old)", until the new one has been checked in practice.
+
+### Changed
+- Windows cannot be made so small any more that their middle part vanishes.
+
+- **No new IronPython.** The buttons of all new windows now run on CPython 3, and a test refuses new IronPython scripts. The older scripts stay on IronPython until their windows are replaced.
+- First use of the WWPTools app: it downloads in the background and the tool opens by itself afterwards, so Revit is not blocked.
+- A tool that cannot open says so, with the reason. Context Builder did not open at all in the last test version.
+- **The ribbon is sorted by what you want to do**: Project Setup, Site and Massing, Sheets and Export, Edit, Rooms and Doors, Clean Up and Help. The most used tools are in the middle. Replaced buttons are together in Old Tools until the new windows have been checked in practice. Keyboard shortcuts to moved buttons have to be set again in Revit.
+- Sync Mass: one button. It syncs the selected masses, or asks to sync all when none is selected.
+- About: checking for updates, running the updater and reinstalling are now buttons in the About window, which also opens without a model.
+- When a tool fails it now says so in one sentence, with the Python details folded away behind **Technical details** and a **Copy details** button.
+- Mass Stats (By Filters, By Selection): all result cards are visible when the window opens. The log is hidden until you press **Show log**, and the version number is gone from the title.
+- Export to Excel: messages say "Export by Category" and "Export Schedules" instead of "Export2Ex Beta" and "Multiple Schedules Exporter". Saved sets are unchanged.
+- Copy Areas uses the shared WWPTools look.
+- Mass Stats, new window only: a Canada program line without a category now counts every category (the old window left the line out without saying so), and programs that have no assumptions are named.
+
+### Fixed
+
+- Print and Export: the sheets of a set that Revit fills by itself come in the order of the set. They came in a random order, also as pages of the PDF with all sheets.
+- Print and Export: the pictures on a sheet, such as logos, are saved next to its DWG, which needs them. They were left out without a word.
+- Found and fixed in the first full test in Revit 2024, 2025 and 2026, before these windows were released:
+  - A dialog of Revit can no longer hide behind a window while the tool waits for it. It is answered in the way that changes least, and the window tells what it said.
+  - Convert Masses: works when Revit's template folder is the one of a newer Revit on the same PC.
+  - Match Property: levels and heights are not part of "Tick all", because copying them moves the elements.
+  - Fire Rating Lines: also reads the Fire Rating in the wall type. "NR" and the like count as not rated.
+  - New Sheet from Views: starts with the title block that most sheets have, and no longer stops Revit for 40 seconds to find the free part of it.
+  - Check Title Blocks: the revision list has revisions with hidden clouds too, as Revit prints them.
+  - Floor Heights: no longer reads floors that were never shaped over and over, which emptied Redo in Revit.
+  - Warnings of Revit are shown in Mass Values, Convert Masses, Floor Heights, Random Planting, From CAD, Import Site Data and Transfer Standards too.
+  - A path that you type is used when you press Enter, in every window.
+  - Sheet collections (Revit 2025): the same number can be used in each collection, in Copy and Renumber, New Sheet from Views and PD Export. PD Export gives each of these sheets its own values.
+  - Context Builder: an empty answer of an overloaded map server was kept, so the place stayed empty. It is now asked again. Everything you ticked that was not found is named, and it opens at the place of the last import into the same model.
+  - Import Site Data: remembers for each model where the buildings go, and says the place before it replaces them.
+  - Line Types: a new line pattern that a ticked line style needs is added with it.
+  - Type Layers: the export has the material once, in Material: Name.
+  - Transfer Standards: says when a type that is here already has other layers.
+  - Shared Parameters: what you ticked stays ticked when you change to an Excel list and back.
+  - PD Export: available only when a model is open; two greyed-out options that did nothing are removed; the first export folder is on the desktop you see, also when OneDrive has moved it.
+- Mass Stats, building keys and unit types:
+  - Two building keys or two unit types with the same name stopped the calculation, and Mass Stats did not open again. Such settings now open. Of a building key that is there twice the first line counts, and the window names it. A new line gets a name that is free, and a typed name that exists already is not taken; the window says so.
+  - "Add unit type" changed 1B2P when the building key had it already. It now adds a type that is not there yet, with the share that is left to 100%.
+  - "Add building key" starts with a building key that the masses have and the assumptions do not.
+  - Building keys of the masses that are not in the assumptions are named, as programs are. The line at the bottom says how many mass floors have no building key.
+  - When you removed the last building key, the four standard ones came back and the settings for bikes, bins, plant and cars went back to the standard. Now the list stays empty and the settings stay yours.
+- Mass Stats: "Write units to" offers only whole-number instance parameters of the masses. Yes/No parameters, Workset and type parameters are gone from the list; masses of one type wrote over each other's number.
+- **Mass Stats, saved sets in Revit 2022 to 2024**: a saved set was gone after Refresh, and every save took away the other sets. The sets now stay, and sets that were saved earlier show up again if no later save took them away. This holds for the old Mass Stats buttons too.
+- Mass Stats: the first saved set adds the parameter `! P_STATS_Export` to Project Information when the model does not have it. Saving or deleting a set no longer takes away sets that a colleague added in the meantime, and other text in that parameter is not written over.
+- **Excel Export deleted a worksheet called "Sheet"** from an existing workbook, also with content. The new window now replaces only the sheet that it exports; the older By Schedule button is unchanged.
+- Excel Export, Units: "Feet" always gives feet, square feet and cubic feet, and "Metres" gives metres, square metres and cubic metres. Before, it was the first unit in Revit's list, which could be acres or decimeters. Values without a length, such as angles, come as in the project; before, 45 degrees came out as 0.785.
+- Color Schemes: a color typed in the column Color of an exported workbook counts, and text there that is not a color is reported. An export no longer replaces a sheet of your own that is called ColorScheme.
+- **Context Builder no longer doubles the site.** When buildings, roads, water or ground of an earlier import are in the model, the window says how many and asks: Replace, Keep both or Cancel. Old elements go only when their new ones are there; what is in a group or has something else on it stays, and the window says so.
+- Context Builder: when the ground heights cannot be downloaded, or the model has no toposolid type, the rest is still imported and the window says in plain words that there is no ground. Before, nothing was imported.
+- **Context Builder: ground in Canada works again.** The government's server of ground heights has a new address, and the older script could not follow. A server that moves is now followed by itself.
+- **Context Builder: right heights in projects whose levels count from a datum**, as at GTAA (Level 1 shows 6.58 m and is at 171.80 m in Revit). Buildings came in 165 m under the roads, and Revit refused the ground. The same is corrected in Import Site Data and for lots.
+- **Context Builder: buildings stand on the ground of their own place.** The middle of small buildings was calculated wrong by up to 270 m, so on sloping ground they stood too high or too low.
+- Context Builder: ground is switched off in Scotland, Wales and Northern Ireland, because the heights are those of England. The switch "Site parcels" is now called "Lots (property lines)".
+- Context Builder: roads, parks and water came in as Structural Foundations when the first floor type of the model was a foundation slab. They are floors now.
+- Convert Masses: an in-place mass that was drawn in Revit can be made into a mass family. Comments now say what something was really made from, not "DirectShape" for everything.
+- Parking: says when a typed stall width or length is used for several stall types, also for accessible stalls.
+- Door marks: a separator without a prefix no longer comes in front of the number, so 101-A is possible.
+- Door ratings: "(none)" for the fire or sound rating parameter stays chosen after a run and after Refresh.
+- Fire Rating Lines: when a model has several parameters for the fire rating, the one that is filled in is chosen.
+- Fire Rating Lines: a wall marked NR, N/A or None has no rating, whatever its type says. Before, it got the line of its type.
+- Fire Rating Lines: "Lines to detail items" places nothing where an item is already. With a 3D view open, the window says that a plan, section or elevation is needed.
+- Marketing and Key Plans: finds the key plan of a suite again when its number has a character that Revit does not allow in names, such as a colon. Before, it made another one.
+- Check Title Blocks: the card "Revision list" no longer says that all is right when no list was checked.
+- Fix Angles: a line in a group cannot be corrected by a tool, because Revit answers no tool while a group is open. The row says so and selects the group. A line that stays slightly off axis, such as 0.05°, says that the warning of Revit stays.
+- Print and Export: with the automatic names of a GTAA model, a sheet with an empty part in its file name (L-AC--PD) is marked, with the parameter to fill in, and is not exported.
+- Clean Up Sheets and Views: the question before deleting names every view that disappears from a sheet you did not tick, also dependent views. Before, only views on more than one sheet.
+- Context Builder turned the site the wrong way in projects with an angle to true north, by twice that angle.
+- Create Parameter Import Template was missing from the ribbon because of a wrong name in a list.
+- **Fire rating lines could get the wrong rating.** The older buttons compared ratings as text, so a 3HR wall could get the 3/4H line style and a 1HR wall the 1.5H one, and the FRR Views button found no style at all. Ratings are now compared as numbers. Check drawings that were made with these buttons.
+- Super Editor: renaming rooms, areas or spaces no longer adds the number to the name, and a backslash in the replacement text is kept as it is.
+- Renumbering sheets, new window only: A1-100 counts on to A1-101. The older button joined all digits and counted from 1100.
+- Door marks, new window only: a door from a corridor to the outside gets the number of the corridor. The older button skipped it.
+- New door sizes, new window only: a size that the family does not accept is reported and the type is not made. The older button made the type with the wrong size without saying so.
+- Parking, new window only: the layout uses the whole room (the older button left out the last quarter), stalls in corners no longer overlap, columns stay clear of stalls and aisles, and placing twice does not put a second set on top. A room whose stalls are gone gets 0 instead of keeping its old count, and two rooms with the same number and name are both counted.
+- Areas, new window only: running it twice updates the areas instead of placing a second set on top, starting again also deletes the old areas and not only their lines, and rooms of other phases are left out.
+- Copy Parameter: an empty source no longer writes the word "None".
+- **Delete Unused Views** also deleted schedules that are on a sheet. It now leaves them alone.
+- Mass Stats, write unit counts: masses in linked models are left out instead of counted as failures, and the message no longer reports success when Revit refused the change.
+- Mass Stats CA: Export CSV no longer splits numbers of 1,000 or more over two columns (#18). CSV files exported before this version should be exported again.
+- Mass Stats: the last result card of a row no longer wraps because of the scroll bar.
+- UK Context Builder: missing building heights are looked up before the import starts, not inside the Revit transaction.
+- Build: WWPTools.WpfUI (net8) compiles again on PCs with Revit 2025.5 / 2026.5, using the same Revit API reference package as WWPTools.Export.
 
 ## [2.7.1] - 2026-11-20
 

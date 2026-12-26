@@ -1,0 +1,7 @@
+title: "New Sheet\nfrom Views"
+tooltip: |
+  Lay views out on a new sheet. Tick them, drag them on a drawing of the sheet, and make it.
+
+  Starts with the views selected in Revit.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/new-sheet-from-views"

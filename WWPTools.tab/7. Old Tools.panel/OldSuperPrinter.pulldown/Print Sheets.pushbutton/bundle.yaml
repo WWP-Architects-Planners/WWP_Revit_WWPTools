@@ -1,0 +1,5 @@
+title: "Super Printer (old)"
+tooltip: |
+  Generate or update an Excel print database, export PDF/DWG with custom file names, and schedule a one-time print.
+author: WWP
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/4-sheets/super-printer/print-sheets"

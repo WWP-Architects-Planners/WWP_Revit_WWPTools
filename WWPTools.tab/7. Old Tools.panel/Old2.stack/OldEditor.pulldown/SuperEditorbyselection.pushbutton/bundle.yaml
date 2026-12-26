@@ -1,0 +1,5 @@
+title:  "Super Editor\n(by Selections) (old)"
+tooltip: |
+  Find and replace names for elements currently selected in the Revit session.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/renamer/super-renamer-by-selections"

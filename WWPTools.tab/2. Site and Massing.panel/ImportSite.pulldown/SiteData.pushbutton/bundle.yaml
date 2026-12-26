@@ -1,0 +1,7 @@
+title: "Import\nSite Data"
+tooltip: |
+  Import OpenStreetMap buildings, or roads and buildings from QGIS.
+
+  Choose an .osm file or a package of the QGIS exporter. The window shows what is in it and where it is before anything is made. Import the same file again to update it.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/import-site-data"

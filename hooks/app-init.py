@@ -12,6 +12,13 @@ try:
 except Exception:
 	pass
 
+# Let a WWPTools app window that is already open find this Revit session.
+try:
+	import WWP_app
+	WWP_app.start_bridge(__revit__)
+except Exception:
+	pass
+
 # ---------------------------------------------------------------------------
 # Enable pyRevit Script Telemetry and process completed session files.
 # pyRevit's C# ScriptExecutor fires telemetry after every script run -

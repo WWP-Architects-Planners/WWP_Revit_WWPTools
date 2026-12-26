@@ -1,0 +1,7 @@
+title: "Color\nSchemes"
+tooltip: |
+  Give a color scheme the colors of another scheme or an Excel file.
+
+  Lists every entry with its old and new color before anything changes. Also writes a scheme to Excel, to edit there and read back.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/edit/color-schemes"

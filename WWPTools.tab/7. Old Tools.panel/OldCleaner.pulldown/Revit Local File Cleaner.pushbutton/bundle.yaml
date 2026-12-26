@@ -1,0 +1,6 @@
+title: "Delete\nLocal Files (old)"
+tooltip: |
+  Delete all Temp files, Local files and Caches. \nPlease close all your BIM360/ACC projects, and open an empty revit file before doing so.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/5-cleanup/project-cleaner"
+author: "Jason Tian"
+context: zero-doc

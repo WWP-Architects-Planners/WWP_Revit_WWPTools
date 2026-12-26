@@ -1,0 +1,7 @@
+title: "Check Title\nBlocks"
+tooltip: |
+  List the sheets whose title block does not match what is on the sheet: scale, true and project north, and revisions as text.
+
+  Shows the old and the new value of each sheet, and corrects the ones you tick.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/check-title-blocks"

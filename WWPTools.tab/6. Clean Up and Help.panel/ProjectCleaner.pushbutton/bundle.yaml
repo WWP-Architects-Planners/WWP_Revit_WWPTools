@@ -1,0 +1,7 @@
+title: "Project\nCleaner"
+tooltip: |
+  Delete unused imported shapes, data that add-ins left in the model, and old files of Revit on this PC.
+
+  Shows everything with its size or use first. The last one works while Revit is closed.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/clean-up-and-help/project-cleaner"

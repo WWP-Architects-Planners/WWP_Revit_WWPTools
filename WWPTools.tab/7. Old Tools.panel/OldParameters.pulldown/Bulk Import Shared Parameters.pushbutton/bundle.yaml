@@ -1,0 +1,4 @@
+title: "Bulk Import Shared Parameters (old)"
+tooltip: |
+  Select multiple shared parameters or import editable rows from Excel, bulk-fill shared values across selected rows, then add the bindings to project categories
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/add-project-parameter/import-parameter-from-excel"

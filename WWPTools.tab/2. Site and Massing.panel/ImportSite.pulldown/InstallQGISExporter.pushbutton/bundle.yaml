@@ -1,0 +1,7 @@
+title: "Install QGIS\nExporter"
+tooltip: |
+  Put "Export QuickOSM Urban for Revit" into QGIS on this PC, or update it.
+  Then export from QGIS and bring the file in with Import Site Data.
+author: "Jason Tian"
+context: zero-doc
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/import-site-data"

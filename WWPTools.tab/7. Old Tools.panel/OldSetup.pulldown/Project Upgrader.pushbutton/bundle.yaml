@@ -1,0 +1,6 @@
+title: "Project\nUpgrader (old)"
+tooltip: |
+  Upgrade all Revit files in a selected folder to the current Revit version.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/project-upgrader"
+author: "Jason Tian"
+context: zero-doc

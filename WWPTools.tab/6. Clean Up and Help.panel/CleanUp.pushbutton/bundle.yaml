@@ -1,0 +1,8 @@
+title: "Clean Up\nSheets/Views"
+tooltip: |
+  Find and delete sheets, views and schedules, in one window.
+  
+  Filter by project parameter, or list what is not on any sheet. Shows what Revit would remove
+  before anything is deleted.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/clean-up-and-help/clean-up-sheets-and-views"

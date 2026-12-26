@@ -1,0 +1,5 @@
+title: "Areas\n(old)"
+tooltip: |
+  Tools for managing area plans: duplicate area plans between schemes, or convert room boundaries to area boundaries.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/area-plan-duplicator"
+author: "Jason Tian"

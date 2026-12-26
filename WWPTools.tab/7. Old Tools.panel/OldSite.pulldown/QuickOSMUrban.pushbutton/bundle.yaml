@@ -1,0 +1,10 @@
+title: "QuickOSM\nUrban (old)"
+tooltip: |
+  Import an exported QuickOSM Urban package as categorized 10 mm road floors,
+  matching materials and editable road-name text. Repeat imports update only
+  the same package. Install the QGIS exporter with the button above first.
+author: "Jason Tian"
+context: doc-project
+engine:
+  clean: true
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/import-site-data"

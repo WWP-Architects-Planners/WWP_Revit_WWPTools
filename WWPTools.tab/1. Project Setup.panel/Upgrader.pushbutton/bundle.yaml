@@ -1,0 +1,8 @@
+title: "Project\nUpgrader"
+tooltip: |
+  Upgrade all Revit files of a folder to this Revit version.
+
+  Lists every file with its version, saves copies to another folder, shows progress and can stop after each file.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/project-setup/project-upgrader"
+context: zero-doc

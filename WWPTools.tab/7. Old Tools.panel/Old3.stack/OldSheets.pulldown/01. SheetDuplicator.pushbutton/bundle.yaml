@@ -1,0 +1,5 @@
+title: "Sheet\nDuplicator (old)"
+tooltip: |
+  Duplicate a source sheet with a preview of viewport locations and assign duplicate view names before creating the new sheet.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/4-sheets/sheets-views-manager/sheet-duplicator"
+author: "Jason Tian"

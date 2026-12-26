@@ -1,0 +1,5 @@
+title: "Publish\nLevel Counts (old)"
+tooltip: |
+  Write associated Mass Floor counts and typical floor area values back to mapped Mass parameters. Each output can be skipped.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/sync-mass-tool/publish-level-counts"
+author: "Jason Tian"

@@ -1,0 +1,8 @@
+title: "Excel Export"
+tooltip: |
+  One list for everything you export to Excel or CSV, in its own window.
+  
+  Schedules as Revit shows them, and categories with the columns you choose. Your saved sets from
+  By Schedule and By Category are already in the list. You can keep working in Revit during an export.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/excel-export"

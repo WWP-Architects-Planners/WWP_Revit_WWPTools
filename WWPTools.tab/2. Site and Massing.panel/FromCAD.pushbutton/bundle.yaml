@@ -1,0 +1,7 @@
+title: "From CAD"
+tooltip: |
+  Make masses or detail lines from a CAD drawing.
+
+  Choose a CAD link or import and tick its layers. Closed outlines become masses with random heights, or the lines become detail lines with a line style for each layer.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/from-cad"

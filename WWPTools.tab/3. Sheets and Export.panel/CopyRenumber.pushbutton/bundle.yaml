@@ -1,0 +1,8 @@
+title: "Copy and\nRenumber"
+tooltip: |
+  Copy sheets with their views, copy views, or renumber sheets, in one window.
+  
+  Starts with what is selected in Revit. Every new number and name is shown, and can be typed over,
+  before anything changes.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/copy-and-renumber"

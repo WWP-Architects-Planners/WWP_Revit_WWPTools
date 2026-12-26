@@ -1,0 +1,5 @@
+title: "Export to Excel (old)"
+tooltip: |
+  Publish existing schedules to excel file sheets or csv files.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/4-sheets/export2ex"
+author: "Jason Tian"

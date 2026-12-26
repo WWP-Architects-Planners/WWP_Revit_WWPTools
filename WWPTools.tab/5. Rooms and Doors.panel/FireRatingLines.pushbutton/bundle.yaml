@@ -1,0 +1,8 @@
+title: "Fire Rating\nLines"
+tooltip: |
+  Draw, replace, remove and convert fire rating lines along walls, in one window.
+  
+  For the selected walls, the open view or several FRR views. The line style follows from the rating;
+  choose one only where it cannot be found.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/rooms-and-doors/fire-rating-lines"

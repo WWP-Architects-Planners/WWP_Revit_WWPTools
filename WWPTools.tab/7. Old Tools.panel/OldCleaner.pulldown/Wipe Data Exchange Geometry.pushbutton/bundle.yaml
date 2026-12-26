@@ -1,0 +1,5 @@
+title: "Wipe Data\nExchange Geo (old)"
+tooltip: |
+  Remove unused DirectShape geometry left behind by Autodesk Data Exchange or other data connectors. Elements are grouped by Application ID so you can target specific sources.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/5-cleanup/project-cleaner/wipe-data-exchange-geo"

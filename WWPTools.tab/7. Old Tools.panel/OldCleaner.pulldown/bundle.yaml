@@ -1,0 +1,5 @@
+title: "Project\nCleaner (old)"
+tooltip: |
+  Wipe unused Data Exchange geometry and schema from the model.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/5-cleanup/project-cleaner"

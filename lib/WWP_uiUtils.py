@@ -291,9 +291,212 @@ def _find_first_visual_child(parent, target_type):
 	return None
 
 
+# ---------------------------------------------------------------------------
+# Errors and long-running work
+# ---------------------------------------------------------------------------
+
+_TRACEBACK_MARK = "Traceback (most recent call last)"
+
+
+def _error_reason(details):
+	"""The readable part of a traceback: its last line, without the exception class name."""
+	lines = [line.strip() for line in (details or "").splitlines() if line.strip()]
+	if not lines:
+		return "The tool stopped because of an unexpected error."
+	reason = lines[-1]
+	head, sep, tail = reason.partition(": ")
+	if sep and tail.strip() and " " not in head:
+		reason = tail.strip()
+	return reason[:600]
+
+
+def uiUtils_show_error(title, details="", reason=None):
+	"""Say in one sentence that a tool failed; the traceback stays behind 'Technical details'."""
+	tool = str(title or "WWPTools").strip()
+	if tool.endswith(" - Error"):
+		tool = tool[:-len(" - Error")]
+	details = str(details or "")
+	reason = reason or _error_reason(details)
+	try:
+		_ensure_theme()
+		from System.Windows import Clipboard, Visibility
+		from System.Windows.Interop import WindowInteropHelper
+		window = _load_window_xaml("ErrorDialog.xaml")
+		window.Title = tool
+		owner = _get_owner_handle()
+		if owner:
+			WindowInteropHelper(window).Owner = owner
+		window.FindName("HeadingText").Text = "{} could not finish".format(tool)
+		window.FindName("ReasonText").Text = reason
+		window.FindName("DetailsText").Text = details
+		copy_button = window.FindName("CopyButton")
+		if not details:
+			window.FindName("DetailsExpander").Visibility = Visibility.Collapsed
+			copy_button.Visibility = Visibility.Collapsed
+
+		def _copy(sender, args):
+			try:
+				Clipboard.SetDataObject("{}\n\n{}".format(tool, details), True)
+				copy_button.Content = "Copied"
+			except Exception:
+				copy_button.Content = "Copy failed"
+
+		copy_button.Click += _copy
+		window.ShowDialog()
+		return
+	except Exception:
+		pass
+	text = "{}\n\n{}".format(reason, details) if details else reason
+	try:
+		clr.AddReference("RevitAPIUI")
+		from Autodesk.Revit import UI
+		UI.TaskDialog.Show("{} - Error".format(tool), text)
+	except Exception:
+		raise Exception(text)
+
+
+class _WorkStopped(BaseException):
+	"""Unwinds the worker after Cancel. A BaseException, so 'except Exception' cannot swallow it."""
+
+
+class WorkProgress(object):
+	"""Handed to the work function of uiUtils_run_with_progress. Safe to use from the worker."""
+
+	def __init__(self):
+		self.detail = ""
+		self.value = 0
+		self.maximum = 0
+		self.cancelled = False
+
+	def report(self, detail, value=0, maximum=0):
+		self.detail = detail
+		self.value = value
+		self.maximum = maximum
+
+	def check(self):
+		"""Call often from the work function: stops it once the user has pressed Cancel."""
+		if self.cancelled:
+			raise _WorkStopped()
+
+
+def uiUtils_run_with_progress(title, message, work):
+	"""Run work(progress) on a background thread behind a modal window with Cancel.
+
+	Returns (True, result), or (False, None) when the user cancels. An exception raised by the
+	work is raised again here. The work must NOT touch the Revit API: it is not on Revit's thread.
+	"""
+	from System.Threading import Thread, ThreadStart
+	progress = WorkProgress()
+	outcome = {"done": False, "result": None, "error": None}
+
+	def _worker():
+		try:
+			outcome["result"] = work(progress)
+		except _WorkStopped:
+			pass
+		except Exception as ex:
+			outcome["error"] = ex
+		finally:
+			outcome["done"] = True
+
+	try:
+		_ensure_theme()
+		from System import TimeSpan
+		from System.Windows.Interop import WindowInteropHelper
+		from System.Windows.Threading import DispatcherTimer
+		window = _load_window_xaml("ProgressDialog.xaml")
+		window.Title = title
+		owner = _get_owner_handle()
+		if owner:
+			WindowInteropHelper(window).Owner = owner
+		window.FindName("MessageText").Text = message
+		detail_text = window.FindName("DetailText")
+		bar = window.FindName("WorkProgress")
+		timer = DispatcherTimer()
+		timer.Interval = TimeSpan.FromMilliseconds(100)
+	except Exception:
+		# No window: do the work the old way instead of failing the tool.
+		return True, work(progress)
+
+	def _tick(sender, args):
+		if outcome["done"]:
+			timer.Stop()
+			window.Close()
+			return
+		detail_text.Text = progress.detail
+		if progress.maximum > 0:
+			bar.IsIndeterminate = False
+			bar.Maximum = progress.maximum
+			bar.Value = progress.value
+		else:
+			bar.IsIndeterminate = True
+
+	def _closed(sender, args):
+		timer.Stop()
+		if not outcome["done"]:
+			progress.cancelled = True
+
+	timer.Tick += _tick
+	window.Closed += _closed
+	thread = Thread(ThreadStart(_worker))
+	thread.IsBackground = True
+	thread.Start()
+	timer.Start()
+	window.ShowDialog()
+	if progress.cancelled:
+		return False, None
+	if outcome["error"] is not None:
+		raise outcome["error"]
+	return True, outcome["result"]
+
+
+class uiUtils_import_progress(object):
+	"""Context manager: pyRevit's progress bar for work on Revit's own thread.
+
+	Progress is a nicety here, so any failure of the bar is ignored and the work goes on.
+	"""
+
+	def __init__(self, title, total):
+		self._bar = None
+		self._count = 0
+		self._total = max(1, int(total))
+		try:
+			from pyrevit import forms
+			self._bar = forms.ProgressBar(title=title + ": {value} of {max_value}", step=max(1, self._total // 100))
+		except Exception:
+			self._bar = None
+
+	def __enter__(self):
+		if self._bar is not None:
+			try:
+				self._bar.__enter__()
+			except Exception:
+				self._bar = None
+		return self
+
+	def step(self):
+		self._count += 1
+		if self._bar is not None:
+			try:
+				self._bar.update_progress(min(self._count, self._total), self._total)
+			except Exception:
+				pass
+
+	def __exit__(self, exc_type, exc_value, exc_tb):
+		if self._bar is not None:
+			try:
+				self._bar.__exit__(None, None, None)
+			except Exception:
+				pass
+		return False
+
+
 def uiUtils_alert(message, title="Message"):
 	text = "" if message is None else str(message)
 	caption = "" if title is None else str(title)
+	if _TRACEBACK_MARK in text:
+		uiUtils_show_error(caption, text)
+		return
 	try:
 		_ensure_wpf()
 		if _DIALOGS is not None and hasattr(_DIALOGS, "Alert"):
@@ -847,7 +1050,8 @@ def uiUtils_area_keyplan_import(
 	script_xaml_path = os.path.join(
 		extension_dir,
 		"WWPTools.tab",
-		"3. Manage.panel",
+		"5. Rooms and Doors.panel",
+		"Rooms.stack",
 		"Import Key Schedule.pulldown",
 		"Import from Excel.pushbutton",
 		"AreaKeyplanImportWindow.xaml",

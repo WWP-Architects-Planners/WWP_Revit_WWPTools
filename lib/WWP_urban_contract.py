@@ -36,7 +36,7 @@ def _point(point,label,local=False):
 
 def _rgb(values):
     if not isinstance(values,list) or len(values)!=3 or any(isinstance(v,bool) or not isinstance(v,int) or not 0<=v<=255 for v in values):
-        raise ValueError('Invalid RGB colour')
+        raise ValueError('Invalid RGB color')
 
 def validate_package(data):
     """Raise ValueError before edits if the package is unsupported or unsafe to import."""

@@ -1,0 +1,5 @@
+title:  "By Category\n(old)"
+tooltip: |
+  Export selected schedules to Excel by collecting the scheduled elements and writing one worksheet per schedule.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/4-sheets/export2ex/export-to-excel-csv-by-category"
+author: "Jason Tian"

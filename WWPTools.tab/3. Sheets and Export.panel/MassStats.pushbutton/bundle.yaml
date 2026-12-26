@@ -1,0 +1,8 @@
+title: "Mass Stats"
+tooltip: |
+  Areas, units, population, jobs and back of house from Revit mass floors, in its own window.
+  
+  Count the selected masses, a filter or the whole model, for Canadian or UK projects. You can keep
+  working in Revit while it is open, and export to Excel.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/mass-stats"

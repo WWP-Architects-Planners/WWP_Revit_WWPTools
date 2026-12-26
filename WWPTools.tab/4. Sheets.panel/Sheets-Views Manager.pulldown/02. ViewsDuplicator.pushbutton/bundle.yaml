@@ -1,5 +1,0 @@
-title: "Views\nDuplicator"
-tooltip: |
-  Duplicate selected views with new names. If you leave the text empty, the tool uses '-copy'.
-help_url: "https://wwparchitects.gitbook.io/wwparchitects/w7kFyDX0kRTb27slSn93/software/revit/4.1-or-wwptools/4-sheets/sheets-views-manager/views-duplicator"
-author: "Jason Tian"

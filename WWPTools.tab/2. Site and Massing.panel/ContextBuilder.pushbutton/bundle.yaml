@@ -1,0 +1,8 @@
+title: "Context\nBuilder"
+tooltip: |
+  Buildings, roads, parks, water, ground and lots (property lines) around a place, chosen on a map in its own window.
+  
+  One tool for every country: the sources of the ground heights and the lots follow from the place. If an
+  earlier import is in the model, the window asks before anything is replaced.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/context-builder"

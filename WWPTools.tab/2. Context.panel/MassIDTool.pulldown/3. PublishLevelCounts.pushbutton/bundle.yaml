@@ -1,5 +1,0 @@
-title: "Publish\nLevel Counts"
-tooltip: |
-  Write associated Mass Floor counts and typical floor area values back to mapped Mass parameters. Each output can be skipped.
-help_url: "https://wwparchitects.gitbook.io/wwparchitects/w7kFyDX0kRTb27slSn93/software/revit/4.1-or-wwptools/2-context/sync-mass-tool/publish-level-counts"
-author: "Jason Tian"

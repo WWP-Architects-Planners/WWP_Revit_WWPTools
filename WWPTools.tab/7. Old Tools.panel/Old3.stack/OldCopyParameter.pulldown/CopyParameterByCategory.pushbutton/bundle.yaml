@@ -1,0 +1,5 @@
+title: "Copy Parameter By Category (old)"
+tooltip: |
+  Copy and transform a parameter value across all elements in a selected category.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/copy-parameter/copy-parameter-by-category"
+author: "Jason Tian"

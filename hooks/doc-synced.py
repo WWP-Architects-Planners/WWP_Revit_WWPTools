@@ -67,7 +67,7 @@ try:
 		msg_title = "Sync complete"
 
 	if e_mins >= 10:
-		msg_time = msg_time + "\nModel health: https://svn-architects-planners-inc.gitbook.io/svn-guidebooks/w7kFyDX0kRTb27slSn93/wwp-technical-guidebook/section-2-or-revit/2.2-or-general-info/2.1.5-or-important-concepts/2.1.5.4-or-revit-health"
+		msg_time = msg_time + "\nModel health: https://wwparchitects.gitbook.io/wwparchitects/software/section-2-or-revit/2.2-or-general-info/2.1.5-or-important-concepts/2.1.5.4-or-revit-health"
 
 	_send_toast(msg_time, msg_title)
 except Exception:

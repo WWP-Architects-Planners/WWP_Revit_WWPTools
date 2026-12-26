@@ -1,0 +1,7 @@
+title: "Line Types"
+tooltip: |
+  Bring the office line patterns and line styles into this model.
+
+  Compares the workbook with the model, lists what is new or different, and changes only what is ticked.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/project-setup/line-types"

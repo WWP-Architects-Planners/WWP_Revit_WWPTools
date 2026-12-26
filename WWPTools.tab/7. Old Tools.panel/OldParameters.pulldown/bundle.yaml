@@ -1,0 +1,7 @@
+title: "Parameters (old)"
+tooltip: |
+  Bulk import shared parameters or create parameter import templates
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/add-project-parameter"
+layout:
+  - "Bulk Import Shared Parameters"
+  - "Create Template"

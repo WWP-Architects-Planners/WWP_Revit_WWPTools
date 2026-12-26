@@ -1,0 +1,7 @@
+title: "Random\nPlanting"
+tooltip: |
+  Turn and size trees at random.
+
+  The same arrangement number gives the same result again. Tree types are never changed.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/random-planting"

@@ -1,0 +1,5 @@
+title: "DirectShape\nTo Mass (old)"
+tooltip: |
+  Convert imported direct-shape buildings into conceptual mass families.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/context-builder/directshape-to-mass"
+author: "Jason Tian"

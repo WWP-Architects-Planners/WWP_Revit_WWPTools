@@ -1,0 +1,7 @@
+title: "Floor\nHeights"
+tooltip: |
+  Give floor points the heights of a csv file.
+
+  Matches points by place and shows on a plan which change, are new or have no match.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/floor-heights"

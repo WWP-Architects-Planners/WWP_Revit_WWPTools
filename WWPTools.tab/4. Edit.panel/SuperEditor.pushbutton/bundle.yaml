@@ -1,0 +1,8 @@
+title: "Super Editor"
+tooltip: |
+  Change names, parameter values and worksets of many elements at once, in its own window.
+  
+  For the selection or the whole model: find and replace, add text, set a fixed text, or copy from
+  another parameter. Every change is listed before it is made.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/edit/super-editor"

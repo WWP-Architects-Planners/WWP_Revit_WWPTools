@@ -1,0 +1,8 @@
+title: "PD Export\n(old)"
+tooltip: |
+  Export PDFs, DWGs and 3D files of a GTAA model.
+
+  Use Print and Export instead, with the setup GTAA Submission or GTAA Weekly.
+author: "Jason Tian"
+min_revit_version: 2025
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/sheets-and-export/pd-export"

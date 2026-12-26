@@ -1,0 +1,6 @@
+title:  "Get Door Number from Room (old)"
+tooltip: |
+  Get door numbers on Mark from its hosted ToRoom Number.
+  If the door is reading the wrong room, make sure the door is hosted on the right side of the wall.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/door-tool/get-door-number-from-room"
+author: "Jason Tian"

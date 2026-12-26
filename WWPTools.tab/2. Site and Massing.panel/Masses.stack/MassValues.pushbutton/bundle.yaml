@@ -1,0 +1,7 @@
+title: "Mass\nValues"
+tooltip: |
+  Bring masses and their mass floors in line.
+
+  Copies values from masses to their floors, or floor counts, typical area and highest level back to the masses. Every old and new value is listed first.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/site-and-massing/mass-values"

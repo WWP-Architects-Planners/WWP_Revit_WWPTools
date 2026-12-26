@@ -1,0 +1,5 @@
+title: "Building Importer (old)"
+tooltip: |
+  Create context building based on OSM file.
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/2-context/context-builder/building-importer"
+author: "Jason Tian"

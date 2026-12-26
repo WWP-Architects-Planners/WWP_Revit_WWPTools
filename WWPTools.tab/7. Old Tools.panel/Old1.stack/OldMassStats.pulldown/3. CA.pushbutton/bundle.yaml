@@ -1,0 +1,7 @@
+title: "Mass Stats\nCA (old)"
+tooltip: |
+  Open Mass Stats for Canadian projects (Toronto). Reads mass floor areas,
+  auto-discovers program types from a selected parameter, and reports GFA,
+  NSA, units, population and jobs - total and by program.
+author: "Jason Tian"
+help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/3-manage/mass-stats"
