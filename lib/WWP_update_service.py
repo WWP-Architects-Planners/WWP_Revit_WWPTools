@@ -277,7 +277,8 @@ try {
     Write-Host ''
 
     Write-Host 'Fetching update from GitHub...'
-    git -C "$ExtensionRoot" fetch origin $Branch 2>&1
+    # No 2>&1 on git: Windows PowerShell would take its progress text for an error and stop here.
+    git -C "$ExtensionRoot" fetch origin $Branch
     if ($LASTEXITCODE -ne 0) { throw 'git fetch failed.' }
     Write-Host 'Fetch complete.'
 
@@ -290,9 +291,9 @@ try {
     }
 
     Write-Host 'Installing...'
-    git -C "$ExtensionRoot" reset --hard "origin/$Branch" 2>&1
+    git -C "$ExtensionRoot" reset --hard "origin/$Branch"
     if ($LASTEXITCODE -ne 0) { throw 'git reset failed.' }
-    git -C "$ExtensionRoot" clean -ffdx 2>&1
+    git -C "$ExtensionRoot" clean -ffdx
 
     Write-Host ''
     Write-Host "WWPTools $Tag is installed. Start Revit to use it." -ForegroundColor Green
