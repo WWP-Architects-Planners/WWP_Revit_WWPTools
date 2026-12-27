@@ -12,6 +12,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import threading
 
 _lib_path = os.path.dirname(os.path.abspath(__file__))
 if _lib_path not in sys.path:
@@ -21,6 +23,7 @@ from WWP_compat import Request, urlopen, decode_to_text
 
 
 AUTOMATIC_CHECK_INTERVAL_SECONDS = 86400  # 1 day
+_START_SECONDS = 6  # Revit stands still for the check at start-up
 
 UPDATES_DIRECTORY = os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
@@ -40,7 +43,7 @@ REPO_CLONE_URL = "https://github.com/{}/{}.git".format(
     GITHUB_OWNER, GITHUB_REPO,
 )
 
-_scheduled_tag = None
+_scheduled = None  # the tag and the window of the update that was started here
 
 
 # ---- Release model --------------------------------------------------------
@@ -120,18 +123,40 @@ def parse_release(json_text):
     return WWPRelease(version, tag, name, notes, page_url, archive_url)
 
 
-def get_latest_release():
-    """Fetch the latest release from GitHub.  Returns WWPRelease or None."""
-    try:
-        req = Request(GITHUB_API_URL, headers={
-            "User-Agent": "WWPTools/{}".format(installed_version_text()),
-            "Accept": "application/vnd.github+json",
-        })
-        resp = urlopen(req, timeout=15)
-        text = decode_to_text(resp.read(), "utf-8")
-        return parse_release(text)
-    except Exception:
-        return None
+def _ask(request, seconds):
+    """The answer of a server, or an error after that many seconds. In a thread, because IronPython forgets
+    the time limit of urlopen while it connects, for example when a firewall blocks the call."""
+    answers = []
+
+    def call():
+        try:
+            answers.append((urlopen(request, timeout=seconds).read(), None))
+        except BaseException as error:  # an error that leaves a thread can end Revit
+            answers.append((None, error))
+
+    caller = threading.Thread(target=call)
+    caller.daemon = True
+    caller.start()
+    caller.join(seconds)
+    if not answers:
+        raise IOError("no answer within {} seconds".format(seconds))
+    answer, error = answers[0]
+    if error is not None:
+        raise error
+    return answer
+
+
+def get_latest_release(seconds=15):
+    """Fetch the latest release from GitHub.  Raises when GitHub gives no usable answer."""
+    req = Request(GITHUB_API_URL, headers={
+        "User-Agent": "WWPTools/{}".format(installed_version_text()),
+        "Accept": "application/vnd.github+json",
+    })
+    release = parse_release(decode_to_text(_ask(req, seconds), "utf-8"))
+    if release is None:
+        # For example the sign-in page of a guest network.
+        raise ValueError("the answer names no release")
+    return release
 
 
 # ---- State persistence ----------------------------------------------------
@@ -160,7 +185,8 @@ def _write_state(state):
 
 def check_in_background():
     """Startup check: at most once a day, skips versions the user dismissed.
-    Returns WWPRelease or None.  Never throws."""
+    Returns (release, latest): the newer WWPRelease to offer or None, and True only when
+    GitHub has just said that there is nothing newer.  Never throws."""
     try:
         state = _read_state()
         last_checked = state.get("last_checked_utc")
@@ -170,30 +196,26 @@ def check_in_background():
                 last_dt = datetime.strptime(last_checked, "%Y-%m-%dT%H:%M:%S")
                 elapsed = (datetime.utcnow() - last_dt).total_seconds()
                 if elapsed < AUTOMATIC_CHECK_INTERVAL_SECONDS:
-                    return None
+                    return None, False
             except Exception:
                 pass
 
-        release = get_latest_release()
-
+        # Before the call, or a PC without internet waits for it at every start.
         from datetime import datetime
         state["last_checked_utc"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S")
         _write_state(state)
 
-        if release is None:
-            return None
-
-        installed = get_installed_version()
-        if not is_newer(release.version, installed):
-            return None
+        release = get_latest_release(_START_SECONDS)
+        if not is_newer(release.version, get_installed_version()):
+            return None, True
 
         skipped = state.get("skipped_tag")
         if skipped and skipped.lower() == release.tag.lower():
-            return None
+            return None, False
 
-        return release
+        return release, False
     except Exception:
-        return None
+        return None, False
 
 
 def skip_version(release):
@@ -204,12 +226,12 @@ def skip_version(release):
 
 
 def is_scheduled(release):
-    """True if this release's installer was already started this session."""
-    global _scheduled_tag
+    """True while the window that installs this release is open. After a failed download the user can start again."""
     return (
-        _scheduled_tag is not None
+        _scheduled is not None
         and release is not None
-        and _scheduled_tag.lower() == release.tag.lower()
+        and _scheduled[0].lower() == release.tag.lower()
+        and _scheduled[1].poll() is None
     )
 
 
@@ -222,6 +244,19 @@ def _find_extension_root():
             return path
         path = os.path.dirname(path)
     return os.path.normpath(os.path.join(_lib_path, ".."))
+
+
+def code_folder_message(extension_root):
+    """What to say instead of updating a developer's code folder, or None for a normal install."""
+    repo = os.path.dirname(os.path.normpath(extension_root))
+    # exists, not isdir: in a git worktree .git is a file.
+    if not os.path.exists(os.path.join(repo, ".git")):
+        return None
+    return (
+        "This WWPTools runs from a code folder:\n{}\n\n"
+        "An update would delete changes that are not in Git yet. "
+        "Use Git to get the new version."
+    ).format(repo)
 
 
 def _is_git_repo(path):
@@ -260,6 +295,17 @@ def _current_git_branch(repo_root):
     return "main"
 
 
+_ONE_AT_A_TIME = r"""
+    # One update at a time: an update started from a second Revit waits here for the first.
+    try {
+        if (-not $mutex.WaitOne(0)) {
+            Write-Host 'Another WWPTools update is open. This one waits for it.' -ForegroundColor Yellow
+            [void] $mutex.WaitOne()
+        }
+    }
+    catch [Threading.AbandonedMutexException] { }  # somebody closed that window; now it is our turn
+"""
+
 _GIT_INSTALLER_SCRIPT = r"""
 param(
     [Parameter(Mandatory)] [string] $Tag,
@@ -271,11 +317,13 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference    = 'SilentlyContinue'
 $Host.UI.RawUI.WindowTitle = "WWPTools $Tag update"
 
+$mutex = New-Object Threading.Mutex($false, 'WWPToolsUpdate')
+
 try {
     Write-Host "Updating WWPTools to $Tag." -ForegroundColor Cyan
     Write-Host 'You can keep working in Revit while it downloads. Leave this window open.'
     Write-Host ''
-
+""" + _ONE_AT_A_TIME + r"""
     Write-Host 'Fetching update from GitHub...'
     # No 2>&1 on git: Windows PowerShell would take its progress text for an error and stop here.
     git -C "$ExtensionRoot" fetch origin $Branch
@@ -304,6 +352,9 @@ catch {
     Write-Host 'If it stopped part-way through, re-run Update WWPTools from Revit or reinstall:'
     Write-Host "  https://github.com/WWP-ARCHITECTS-PLANNERS/WWP_Revit_WWPTools/releases/latest"
 }
+finally {
+    try { $mutex.ReleaseMutex() } catch { }
+}
 
 Write-Host ''
 Read-Host 'Press Enter to close this window'
@@ -320,6 +371,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference    = 'SilentlyContinue'
 $Host.UI.RawUI.WindowTitle = "WWPTools $Tag update"
+# A Revit that was started from PowerShell 7 hands on its modules. Windows PowerShell cannot unpack with those.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
+
+$mutex      = New-Object Threading.Mutex($false, 'WWPToolsUpdate')
+$oldIsThere = $true
 
 try {
     Write-Host "Updating WWPTools to $Tag." -ForegroundColor Cyan
@@ -329,7 +385,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     New-Item -ItemType Directory -Path $WorkDirectory -Force | Out-Null
     $zipPath     = Join-Path $WorkDirectory 'wwptools.zip'
-    $extractPath = Join-Path $WorkDirectory 'extract'
+    $extractPath = Join-Path $WorkDirectory 'new'
 
     Write-Host 'Downloading the update from GitHub...'
     try {
@@ -342,14 +398,11 @@ try {
     }
 
     Write-Host 'Extracting...'
-    if (Test-Path -LiteralPath $extractPath) {
-        Remove-Item -LiteralPath $extractPath -Recurse -Force
-    }
     Expand-Archive -LiteralPath $zipPath -DestinationPath $extractPath -Force
 
     $src = Get-ChildItem -LiteralPath $extractPath -Directory | Select-Object -First 1
     if (-not $src) { throw 'Downloaded ZIP did not contain a folder.' }
-
+""" + _ONE_AT_A_TIME + r"""
     if (Get-Process -Name Revit -ErrorAction SilentlyContinue) {
         Write-Host ''
         Write-Host 'Download complete. Save your work and close Revit (all open sessions) to install.' -ForegroundColor Yellow
@@ -358,29 +411,57 @@ try {
         }
     }
 
-    Write-Host 'Installing...'
-    $extParent = Split-Path $ExtensionRoot -Parent
-    if (-not (Test-Path $extParent)) {
-        New-Item -ItemType Directory -Path $extParent -Force | Out-Null
+    $installed = ''
+    try {
+        $installed = (Get-Content -LiteralPath "$ExtensionRoot\lib\WWPTools.version.json" -Raw | ConvertFrom-Json).version
     }
-    if (Test-Path -LiteralPath $ExtensionRoot) {
-        Remove-Item -LiteralPath $ExtensionRoot -Recurse -Force
-    }
-    Move-Item -LiteralPath $src.FullName -Destination $ExtensionRoot
+    catch { }  # not readable: install
 
-    Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
-    if (Test-Path -LiteralPath $extractPath) {
-        Remove-Item -LiteralPath $extractPath -Recurse -Force -ErrorAction SilentlyContinue
+    if ($installed -eq ($Tag -replace '^v')) {
+        Write-Host ''
+        Write-Host "WWPTools $Tag is installed already. Start Revit to use it." -ForegroundColor Green
     }
+    else {
+        Write-Host 'Installing...'
+        $extParent = Split-Path $ExtensionRoot -Parent
+        # The name must not end in .extension, or pyRevit loads the old version as a second toolbar.
+        $oldName   = 'WWPTools.old-' + (Get-Date -Format 'yyMMddHHmmss')
+        Rename-Item -LiteralPath $ExtensionRoot -NewName $oldName
+        $oldIsThere = $false
+        try {
+            Move-Item -LiteralPath $src.FullName -Destination $ExtensionRoot
+        }
+        catch {
+            # A part of the new version may be there already.
+            if (Test-Path -LiteralPath $ExtensionRoot) {
+                Remove-Item -LiteralPath $ExtensionRoot -Recurse -Force
+            }
+            Rename-Item -LiteralPath (Join-Path $extParent $oldName) -NewName (Split-Path $ExtensionRoot -Leaf)
+            $oldIsThere = $true
+            throw
+        }
+        # A program can still use a file in there. That does no harm: the next update deletes the rest.
+        Get-ChildItem -LiteralPath $extParent -Directory -Filter 'WWPTools.old-*' |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
-    Write-Host ''
-    Write-Host "WWPTools $Tag is installed. Start Revit to use it." -ForegroundColor Green
+        Write-Host ''
+        Write-Host "WWPTools $Tag is installed. Start Revit to use it." -ForegroundColor Green
+    }
 }
 catch {
     Write-Host ''
     Write-Host "The update failed: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host 'If it stopped part-way through, reinstall WWPTools manually:'
-    Write-Host "  https://github.com/WWP-ARCHITECTS-PLANNERS/WWP_Revit_WWPTools/releases/latest"
+    if ($oldIsThere) {
+        Write-Host 'Your old version is still there. Start the update again from About WWPTools.'
+    }
+    else {
+        Write-Host 'Install WWPTools again by hand:'
+        Write-Host "  https://github.com/WWP-ARCHITECTS-PLANNERS/WWP_Revit_WWPTools/releases/latest"
+    }
+}
+finally {
+    try { $mutex.ReleaseMutex() } catch { }  # not ours yet when the download failed
+    Remove-Item -LiteralPath $WorkDirectory -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host ''
@@ -391,9 +472,12 @@ Read-Host 'Press Enter to close this window'
 def schedule_install(release):
     """Generate and launch the PowerShell installer for this release.
     Raises on failure."""
-    global _scheduled_tag
+    global _scheduled
 
     extension_root = os.path.normpath(_find_extension_root())
+    message = code_folder_message(extension_root)
+    if message:
+        raise Exception(message)
     use_git = _is_git_repo(extension_root) and _git_cli_available()
 
     if not os.path.isdir(UPDATES_DIRECTORY):
@@ -425,7 +509,9 @@ def schedule_install(release):
             "-Branch", branch,
         ]
     else:
-        work_dir = os.path.join(UPDATES_DIRECTORY, release.tag)
+        # A folder for this window only: two windows with one folder take the files from each other.
+        # A short name: with it the longest path in the download has only just less than 260 characters.
+        work_dir = tempfile.mkdtemp(prefix="", dir=UPDATES_DIRECTORY)
         args += [
             "-ArchiveUrl", release.archive_url,
             "-Tag", release.tag,
@@ -434,8 +520,7 @@ def schedule_install(release):
         ]
 
     try:
-        subprocess.Popen(args, creationflags=0x00000010)  # CREATE_NEW_CONSOLE
-        _scheduled_tag = release.tag
+        _scheduled = (release.tag, subprocess.Popen(args, creationflags=0x00000010))  # CREATE_NEW_CONSOLE
     except Exception as e:
         raise Exception("Could not start the update: {}".format(e))
 

@@ -1,7 +1,6 @@
 <!--
   Import Area Key Schedule. Loaded by "Key Schedule-script.py" (_show_area_keyplan_import_dialog)
-  after WWP_uiUtils.uiUtils_ensure_theme(), and preferred by WWP_uiUtils.uiUtils_area_keyplan_import;
-  lib/AreaKeyplanImportWindow.xaml is the reduced fallback copy.
+  after WWP_uiUtils.uiUtils_ensure_theme().
 
   MappingGrid (LIM table language): Blue lane = the Excel source column, Green lane = the Revit
   parameter it maps to. The Map To combos read their options from MappingGrid.Tag.

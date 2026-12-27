@@ -424,47 +424,14 @@ def _wait_for_pdf(path_value, timeout_seconds=WAIT_TIMEOUT_SECONDS):
 
 
 def _merge_pdf_files(input_paths, output_path):
-    paths = list(input_paths)
-
-    # Prefer the compiled, engine-agnostic WWPTools.IO PDF merger (PdfSharp).
-    # Fall back to the bundled pypdf if the DLL is unavailable.
-    io_error = None
+    # PdfSharp in WWPTools.IO; it also makes the output folder.
     try:
         import WWP_xlsx
         from System import Array, String
         pdf_service = WWP_xlsx.load_pdf_service()
-        pdf_service.MergePdfs(Array[String]([str(p) for p in paths]), output_path)
-        return
+        pdf_service.MergePdfs(Array[String]([str(p) for p in input_paths]), output_path)
     except Exception as exc:
-        io_error = exc
-
-    try:
-        from pypdf import PdfReader, PdfWriter
-    except Exception as pypdf_exc:
-        if io_error is not None:
-            raise Exception(
-                "PDF merge failed.\n"
-                "WWPTools.IO error: {}\n"
-                "Fallback pypdf error: {}".format(io_error, pypdf_exc)
-            )
-        raise Exception("The bundled pypdf library is unavailable: {}".format(pypdf_exc))
-
-    writer = PdfWriter()
-    try:
-        for input_path in paths:
-            reader = PdfReader(input_path)
-            for page in reader.pages:
-                writer.add_page(page)
-        folder = os.path.dirname(output_path)
-        if folder and not os.path.isdir(folder):
-            os.makedirs(folder)
-        with open(output_path, "wb") as target_stream:
-            writer.write(target_stream)
-    finally:
-        try:
-            writer.close()
-        except Exception:
-            pass
+        raise Exception("The PDF files could not be put into one file.\n{}".format(exc))
 
 
 def _configure_print_manager(print_manager, printer_name, output_path):

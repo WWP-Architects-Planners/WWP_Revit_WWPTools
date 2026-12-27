@@ -1,7 +1,8 @@
 """Fire ratings as numbers, so that 3HR never matches a 3/4H line style. Same rules as FireRatings.cs."""
 import re
 
-_NUMBER = r"(\d+\s+\d+/\d+|\d+/\d+|\d+-\d+|\d*\.\d+|\d+)"
+_ALONE = r"(?:(?<![A-Z0-9])|(?<=FRR))"  # not the 1 of U411,2 HR
+_NUMBER = r"(\d+\s+\d+/\d+|" + _ALONE + r"\d+-\d+/\d+|\d+/\d+|\d+-\d+|" + _ALONE + r"\d,\d+|\d*\.\d+|\d+)"
 _WITH_UNIT = re.compile(_NUMBER + r"\s*-?\s*(HOURS|HOUR|HRS|HR|H|MINUTES|MINUTE|MINS|MIN)(?![A-Z])")
 
 
@@ -11,7 +12,7 @@ def _number(text):
     if re.match(r"^\d+-\d+$", text):
         first, second = text.split("-")
         text = first + "/" + second if int(first) < int(second) and int(second) in (2, 3, 4) else first + "." + second
-    for part in text.split():
+    for part in text.replace("-", " ").replace(",", ".").split():  # 1-1/2 and 1,5
         if "/" in part:
             top, bottom = part.split("/")
             if int(bottom) == 0:
@@ -24,7 +25,8 @@ def _number(text):
 
 def hours(text):
     """The rating in hours, or None when the text has none."""
-    text = (text or "").strip().upper()
+    # 2 - 1/2 HR is two and a half hours. In W-2 - 1/2 HR the 2 belongs to the type of the wall.
+    text = re.sub(r"^([\W_]*(?:FRR)?[\W_]*\d+)\s*-\s*(?=\d+/\d)", r"\1 ", (text or "").strip().upper())
     match = _WITH_UNIT.search(text)
     if match:
         value = _number(match.group(1))

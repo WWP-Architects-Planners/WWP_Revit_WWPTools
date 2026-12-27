@@ -26,10 +26,14 @@ Supported surface:
               wb.create_sheet(title, index); wb.remove(ws); ws.columns;
               ws.column_dimensions[letter].width; ws.freeze_panes; wb.save(path).
 
-Known limitations (accepted): date cells read as raw Excel serial numbers;
-appending into an existing workbook preserves cell *values* of pre-existing
-sheets but not their original styling/formulas/charts; .xlsm macros are not
-preserved on save.
+Known limitations (accepted): date cells read as raw Excel serial numbers.
+
+Two writers: the compiled WWPTools.IO (ClosedXML), which keeps the other sheets
+of an existing workbook with their formulas, styling and charts, and a simple one
+in this file that only knows cell *values*, no formulas, charts or macros. The
+simple one is for new workbooks.
+A workbook that came from load_workbook is saved with WWPTools.IO or not at all:
+then save() raises, and the file is still as it was (see not_saved_message).
 """
 
 import colorsys
@@ -131,6 +135,15 @@ def file_locked_message(path):
     return (
         "The Excel file '{}' is open in Excel (or another program), so it can't be "
         "overwritten. Close it and try again.".format(name)
+    )
+
+
+def not_saved_message(path, exc):
+    """For the user, when save() raised for a workbook that was there already."""
+    name = os.path.basename(path or "") or path
+    return (
+        "The Excel file '{}' could not be saved. Nothing was exported to it, and it is "
+        "still as it was. Export to a new file instead.\n\nThe reason: {}".format(name, exc)
     )
 
 
@@ -367,7 +380,11 @@ class Workbook(object):
     def save(self, path):
         # Plan B: prefer the compiled WWPTools.IO Excel writer (ClosedXML) for
         # full-fidelity output and append. Fall back to the native .NET writer if
-        # the DLL is unavailable or the service errors, so writes never fail hard.
+        # the DLL is unavailable or the service errors, but only for a new workbook:
+        # that writer would take all formulas, styling and charts out of the user's.
+        if self._source_path:
+            _save_into_existing(self, path)
+            return
         try:
             _write_via_service(self, path)
             return
@@ -982,8 +999,8 @@ def _save_workbook(workbook, path):
 
 # ---------------------------------------------------------------------------
 # Plan B: route writes through the compiled, Revit-free WWPTools.IO DLL
-# (ClosedXML) for full-fidelity output and append. Loaded lazily; all callers
-# fall back to the native writer above if the DLL is unavailable.
+# (ClosedXML) for full-fidelity output and append. Loaded lazily; a new workbook
+# falls back to the native writer above if the DLL is unavailable.
 # ---------------------------------------------------------------------------
 
 _EXCEL_SERVICE = None
@@ -1141,9 +1158,42 @@ def _build_write_spec(workbook, path):
     }
 
 
+def _drop(path):
+    try:
+        if os.path.isfile(path):
+            os.remove(path)
+    except Exception:
+        pass  # a leftover, and the workbook itself is good
+
+
+def _save_into_existing(workbook, path):
+    """Writes the new workbook next to the old one and then swaps them, so that the
+    old one is whole when anything goes wrong on the way."""
+    root, extension = os.path.splitext(path)
+    made = root + ".tmp" + extension  # ClosedXML wants to see .xlsx or .xlsm
+    aside = path + ".old"
+    while os.path.exists(aside):  # somebody's backup
+        aside += "2"
+    try:
+        _write_via_service(workbook, made)
+        there = os.path.isfile(path)
+        if there:
+            os.rename(path, aside)
+        try:
+            os.rename(made, path)
+        except Exception:
+            if there:
+                os.rename(aside, path)
+            raise
+        if there:
+            _drop(aside)
+    finally:
+        _drop(made)
+
+
 def _write_via_service(workbook, path):
     """Writes the workbook via WWPTools.IO.ExcelService. Raises on any failure
-    (DLL missing or service error) so Workbook.save() falls back to native."""
+    (DLL missing or service error), and Workbook.save() decides what then."""
     import json
 
     service = _load_excel_service()

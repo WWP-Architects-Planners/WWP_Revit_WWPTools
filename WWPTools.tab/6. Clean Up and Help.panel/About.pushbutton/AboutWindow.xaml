@@ -101,8 +101,10 @@
                           Foreground="{StaticResource MutedBrush}"
                           IsChecked="True"
                           Checked="on_telemetry_changed"
-                          Unchecked="on_telemetry_changed"
-                          Content="Send anonymous usage reports to help improve WWPTools" />
+                          Unchecked="on_telemetry_changed">
+                    <TextBlock MaxWidth="365" TextWrapping="Wrap"
+                               Text="Send usage and error reports to help improve WWPTools (with your Revit name, PC name and model name)" />
+                </CheckBox>
             </StackPanel>
         </Grid>
     </Border>

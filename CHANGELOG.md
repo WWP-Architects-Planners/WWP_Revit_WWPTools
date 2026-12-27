@@ -5,6 +5,47 @@ All notable changes to WWPTools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-27
+
+### Changed
+- **Mass Stats counts only the primary design option** when you count the whole model or use a filter. Before, every option was added up, so numbers could come out double. The window says how many floors are left out. To count another option, select its masses, or filter or group by Design Option. The older By Filters window follows the same rule.
+- **Eight old buttons are gone**, because they could change more than you asked. The new windows do their jobs:
+  - Delete Current Sheet, Delete Sheets from List, Delete Views, Delete Views on Sheet: use **Clean Up Sheets and Views**.
+  - Revit Local File Cleaner: use **Project Cleaner**. It leaves the Windows Temp folder alone.
+  - Parking Generator: use **Parking**. Setup Levels: use **Levels and Views**. Import Type Layers: use **Type Layers**.
+- The box in About says what usage and error reports contain: your Revit name, the PC name and the model name.
+- When Revit refuses a change, the message names the elements.
+
+### Added
+- Errors in the new windows are reported too, like those of the older buttons. The box in About switches this off.
+- Mass Stats names the unit types that have no number of bedrooms in their name. They count as 1 bed.
+
+### Fixed
+- **Updates:** two update windows at the same time (for example from Revit 2024 and Revit 2025) no longer delete the WWPTools toolbar. When an update cannot be installed, your old version stays. An update also works when Revit was started from PowerShell 7.
+- **Check for updates** says so when GitHub cannot be reached. Before, it said that you have the latest version.
+- **Revit starts faster on a bad network:** it no longer waits 5 seconds for each tool you used last time. All reports together get 6 seconds, and so does the daily question for a new version, also when a firewall blocks them.
+- **Mass Stats:**
+  - Unit types named Studio, 2 Bed, 2 BR or 2 Bed 3P are read. Before, they counted as one bedroom, so beds, people, bikes and bins were wrong.
+  - Write to masses follows only the conditions that are filled in. Before, an empty row could write 0 to all masses.
+  - A mass in a linked copy of the model no longer counts when you select the mass with the same id in your own model.
+  - Canada: a line for one program and one mass name is used when its category is empty.
+  - A saved set no longer changes when you edit a condition after saving it.
+- **Fire Rating Lines** reads 1-1/2 HR as one and a half hours, not as half an hour. It also reads 2 - 1/2 HR and 1,5 HR.
+- **Excel Export:** a number with a zero in front stays as it is. 0101 no longer becomes 101.
+- **Excel Export, Type Layers and Color Schemes:** when you export into a workbook again, your named ranges and charts still work. A lost network connection while saving no longer breaks the workbook.
+- **Older Excel export buttons:** when the workbook cannot be saved, it stays as it was, and a message says so. Before, all formulas, charts and formats in it could be lost.
+- **Print and Export:**
+  - Two runs that start at the same time get a folder each.
+  - A central model that stays locked no longer stops a later run. After 5 minutes the files are made without the sync, and the message says so.
+  - When the one PDF with all sheets cannot be made, the finished sheets are kept, and the message says where.
+- **Family Swapper and Match Property** no longer stop because of elements in Revit groups. Those stay as they are, and the window says how many.
+- **Shared models:** Clean Up, Super Editor, Family Swapper and Match Property no longer stop because a colleague is working on one of the elements. They do the rest and name what was left out.
+- **Clean Up** does not list key schedules as unused. If you tick one yourself, the question says that its keys are deleted too.
+- **Random Planting** no longer makes trees bigger when a colleague runs it. The first size of each tree is kept in the model. Trees that you sized before start once from the size they have now.
+
+### Removed
+- About 300 files that no button used, so updates are smaller. Also 15 old Dynamo graphs: with an older pyRevit, a button could start the graph instead of the tool.
+
 ## [3.0.1] - 2026-12-26
 
 ### Fixed

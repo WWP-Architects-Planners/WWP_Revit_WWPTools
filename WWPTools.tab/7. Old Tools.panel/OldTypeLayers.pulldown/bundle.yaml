@@ -1,9 +1,8 @@
 title: "Type Layers (old)"
 tooltip: |
-  Export or import wall, ceiling, floor, and roof type layer data.
+  Export wall, ceiling, floor, and roof type layer data.
 help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/type-layers"
 author: "Jason Tian"
 layout:
   - "ExportTypeLayers"
-  - "ImportTypeLayers"
   - "ExportMaterialsToJson"

@@ -19,14 +19,6 @@ else:
 
 
 try:
-    import configparser as _configparser
-except Exception:
-    import ConfigParser as _configparser
-
-configparser = _configparser
-
-
-try:
     import urllib.parse as urllib_parse
 except Exception:
     import urllib as urllib_parse
@@ -71,16 +63,6 @@ def urlopen(request, *args, **kwargs):
                 raise
             request = _moved(request, place)
     return urllib_request.urlopen(request, *args, **kwargs)
-
-
-def read_config_file(parser, file_obj):
-    reader = getattr(parser, "read_file", None)
-    if callable(reader):
-        return reader(file_obj)
-    reader = getattr(parser, "readfp", None)
-    if callable(reader):
-        return reader(file_obj)
-    raise AttributeError("Config parser does not expose read_file/readfp")
 
 
 def decode_to_text(value, encoding="utf-8", errors="strict"):

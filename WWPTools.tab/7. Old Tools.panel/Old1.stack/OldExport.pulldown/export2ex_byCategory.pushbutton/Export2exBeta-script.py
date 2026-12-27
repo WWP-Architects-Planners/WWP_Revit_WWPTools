@@ -2265,20 +2265,23 @@ def export_to_excel(doc, category_name, category_id, param_names, file_path, ui,
         ui.uiUtils_alert("Excel writer is not available.\n{}".format(exc), title="Export by Category")
         return False
 
-    def _report_locked():
-        message = openpyxl.file_locked_message(file_path)
-        log_message("export_to_excel locked file_path='{}'".format(file_path))
+    def _report(message):
         if locked_messages is not None:
             locked_messages.append(message)
         else:
             ui.uiUtils_alert(message, title="Export by Category")
         return False
 
+    def _report_locked():
+        log_message("export_to_excel locked file_path='{}'".format(file_path))
+        return _report(openpyxl.file_locked_message(file_path))
+
     if openpyxl.is_file_locked(file_path):
         return _report_locked()
 
+    is_there = os.path.exists(file_path)
     try:
-        if os.path.exists(file_path):
+        if is_there:
             load_kwargs = {}
             if os.path.splitext(file_path)[1].lower() == ".xlsm":
                 load_kwargs["keep_vba"] = True
@@ -2327,7 +2330,10 @@ def export_to_excel(doc, category_name, category_id, param_names, file_path, ui,
         # Excel can open the file while the sheet is being built.
         if openpyxl.is_file_lock_error(exc):
             return _report_locked()
-        raise
+        if not is_there:
+            raise
+        log_exception("export_to_excel could not save into '{}'".format(file_path), exc)
+        return _report(openpyxl.not_saved_message(file_path, exc))
     return True
 
 

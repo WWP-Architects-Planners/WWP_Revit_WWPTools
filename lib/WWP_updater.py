@@ -36,7 +36,6 @@ TITLE = "Update WWPTools"
 RELEASES_URL = "https://github.com/WWP-Architects-Planners/WWP_Revit_WWPTools/releases/latest"
 REPO_URL = "https://github.com/WWP-Architects-Planners/WWP_Revit_WWPTools.git"
 DEFAULT_UPDATE_BRANCH = "main"
-SUPPORTED_UPDATE_BRANCHES = ("main", "pyrevit-6.1", "pyrevit-6.4")
 
 # Windows process-creation flags (safe fallback for IronPython)
 _DETACHED_PROCESS         = getattr(subprocess, "DETACHED_PROCESS",         0x00000008)
@@ -71,209 +70,8 @@ def _alert(message, title=TITLE):
         raise Exception(text)
 
 
-def _confirm(message, title=TITLE):
-    text = "" if message is None else str(message)
-    caption = "" if title is None else str(title)
-    UI = _revit_ui()
-    if UI is not None:
-        try:
-            dialog = UI.TaskDialog(caption or TITLE)
-            dialog.MainInstruction = caption or TITLE
-            dialog.MainContent = text
-            dialog.CommonButtons = UI.TaskDialogCommonButtons.Yes | UI.TaskDialogCommonButtons.No
-            dialog.DefaultButton = UI.TaskDialogResult.Yes
-            return dialog.Show() == UI.TaskDialogResult.Yes
-        except Exception:
-            pass
-    try:
-        from pyrevit import forms  # type: ignore
-        return bool(forms.alert(text, title=caption or TITLE, yes=True, no=True))
-    except Exception:
-        return False
-
-
-def _reload_pyrevit():
-    try:
-        from pyrevit.loader import sessionmgr  # type: ignore
-        sessionmgr.reload_pyrevit()
-        return True
-    except Exception:
-        pass
-    try:
-        from pyrevit.loader import sessionmgr as sm  # type: ignore
-        sm.reload_pyrevit()
-        return True
-    except Exception:
-        return False
-
-
-def _powershell_message_command(title, message):
-    safe_title = (title or "").replace("'", "''")
-    safe_message = (message or "").replace("'", "''")
-    return (
-        "powershell -NoProfile -ExecutionPolicy Bypass -STA "
-        "-Command \"try {{ "
-        "Add-Type -AssemblyName PresentationFramework -ErrorAction Stop; "
-        "[System.Windows.MessageBox]::Show('{msg}', '{title}') | Out-Null "
-        "}} catch {{}}\""
-    ).format(msg=safe_message, title=safe_title)
-
-
-def _launch_powershell_message(title, message):
-    """Launch the PowerShell message externally so it does not block Revit."""
-    # Try toast API first (non-blocking visual notification)
-    toast_cmd = _powershell_toast_command(title, message)
-    try:
-        subprocess.Popen(
-            toast_cmd,
-            shell=True,
-            creationflags=_DETACHED_PROCESS | _CREATE_NEW_PROCESS_GROUP,
-            close_fds=True,
-        )
-        return True
-    except Exception:
-        pass
-
-    # Fallback to plain PowerShell MessageBox (detached)
-    msg_cmd = _powershell_message_command(title, message)
-    try:
-        subprocess.Popen(
-            msg_cmd,
-            shell=True,
-            creationflags=_DETACHED_PROCESS | _CREATE_NEW_PROCESS_GROUP,
-            close_fds=True,
-        )
-        return True
-    except Exception:
-        return False
-
-
-def _powershell_toast_command(title, message, appid="WWP Architects + Planners"):
-    """Return a PowerShell command string that shows a Windows toast notification.
-    Falls back to a MessageBox if toast APIs are unavailable.
-    """
-    safe_title = (title or "").replace("'", "''")
-    safe_message = (message or "").replace("'", "''")
-    safe_appid = (appid or "").replace("'", "''")
-
-    # Use Windows.UI.Notifications via WinRT if available, else fallback to MessageBox
-    cmd = (
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command \"try {{ "
-        "Add-Type -AssemblyName System.Runtime.WindowsRuntime -ErrorAction Stop; "
-        "$xml = '<toast><visual><binding template=\'ToastGeneric\'><text>{title}</text><text>{msg}</text></binding></visual></toast>'; "
-        "$doc = New-Object Windows.Data.Xml.Dom.XmlDocument; $doc.LoadXml($xml); "
-        "$toast = [Windows.UI.Notifications.ToastNotification]::new($doc); "
-        "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{appid}'); $notifier.Show($toast); "
-        "}} catch {{ try {{ Add-Type -AssemblyName PresentationFramework -ErrorAction SilentlyContinue; [System.Windows.MessageBox]::Show('{msg}', '{title}') }} catch {{}} }}\""
-    ).format(title=safe_title, msg=safe_message, appid=safe_appid)
-    return cmd
-
-
 def _extension_root():
     return os.path.normpath(EXTENSION_ROOT)
-
-
-def _latest_tag(repo_root):
-    if not _git_cli_available():
-        return None
-    try:
-        tag = _git_output(repo_root, ["describe", "--tags", "--abbrev=0"]).strip()
-        return tag if tag else None
-    except Exception:
-        return None
-
-
-def _remote_branch(target_branch):
-    return "origin/{}".format(target_branch)
-
-
-def _remote_tag(repo_root, target_branch):
-    if not _git_cli_available():
-        return None
-    try:
-        tag = _git_output(
-            repo_root,
-            ["describe", "--tags", "--abbrev=0", _remote_branch(target_branch)]
-        ).strip()
-        return tag if tag else None
-    except Exception:
-        return None
-
-
-def _incoming_log(repo_root, target_branch, max_lines=10):
-    if not _git_cli_available():
-        return ""
-    try:
-        log = _git_output(
-            repo_root,
-            ["log", "--oneline", "HEAD..{}".format(_remote_branch(target_branch))]
-        ).strip()
-        lines = log.splitlines()
-        if len(lines) > max_lines:
-            lines = lines[:max_lines] + ["... and {} more".format(len(lines) - max_lines)]
-        return "\n".join(lines)
-    except Exception:
-        return ""
-
-
-def _incoming_name_status(repo_root, target_branch):
-    if not _git_cli_available():
-        return []
-    try:
-        output = _git_output(
-            repo_root,
-            ["diff", "--name-status", "HEAD..{}".format(_remote_branch(target_branch))]
-        ).strip()
-        changes = []
-        for line in output.splitlines():
-            parts = line.split("\t")
-            if len(parts) < 2:
-                parts = line.split(None)
-            if len(parts) < 2:
-                continue
-            status = parts[0].strip().upper()
-            paths = [p.strip().replace("\\", "/") for p in parts[1:] if p.strip()]
-            changes.append((status, paths))
-        return changes
-    except Exception:
-        return []
-
-
-def _path_is_dll(path):
-    return str(path or "").lower().endswith(".dll")
-
-
-def _classify_incoming_changes(repo_root, target_branch):
-    changes = _incoming_name_status(repo_root, target_branch)
-    has_dll = False
-    has_structural = False
-    modified_non_dll = []
-
-    for status, paths in changes:
-        status_code = status[:1]
-        if any(_path_is_dll(path) for path in paths):
-            has_dll = True
-        if status_code == "M" and len(paths) == 1:
-            if not _path_is_dll(paths[0]):
-                modified_non_dll.append(paths[0])
-            continue
-        has_structural = True
-
-    return {
-        "changes": changes,
-        "has_dll": has_dll,
-        "has_structural": has_structural,
-        "modified_non_dll": modified_non_dll,
-    }
-
-
-def _working_tree_dirty(repo_root):
-    if not _git_cli_available():
-        return False
-    try:
-        return bool(_git_output(repo_root, ["status", "--porcelain"]).strip())
-    except Exception:
-        return False
 
 
 def _discover_repo(extension_root):
@@ -303,18 +101,6 @@ def _git_cli_available():
         return False
 
 
-def _run_git(repo_root, args):
-    completed = subprocess.Popen(
-        ["git", "-C", repo_root] + list(args),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        shell=False,
-    )
-    stdout, stderr = completed.communicate()
-    if completed.returncode != 0:
-        raise Exception((stderr or stdout or b"Git command failed.").decode("utf-8", "ignore").strip())
-
-
 def _git_output(repo_root, args):
     completed = subprocess.Popen(
         ["git", "-C", repo_root] + list(args),
@@ -328,102 +114,8 @@ def _git_output(repo_root, args):
     return (stdout or b"").decode("utf-8", "ignore")
 
 
-def _sync_to_github(repo_root, target_branch):
-    if not _git_cli_available():
-        raise Exception("Git CLI is not available.")
-    _run_git(repo_root, ["fetch", "origin", target_branch])
-    _run_git(repo_root, ["reset", "--hard", _remote_branch(target_branch)])
-    _run_git(repo_root, ["clean", "-ffdx"])
-    return pygit.get_repo(repo_root)
-
-
-def _is_revit_locked_update_error(error):
-    err = str(error or "").lower()
-    if ".dll" not in err and "wwptools.wpfui" not in err:
-        return False
-    markers = [
-        "unable to unlink",
-        "permission denied",
-        "access is denied",
-        "being used by another process",
-        "not uptodate",
-        "cannot merge",
-        "could not reset index file",
-    ]
-    for marker in markers:
-        if marker in err:
-            return True
-    return False
-
-
-def _ensure_target_branch(repo_info, repo_root, target_branch):
-    if repo_info.branch == target_branch:
-        return repo_info
-
-    # Don't block on dirty files - we always reset --hard so local changes are discarded anyway.
-    repo = repo_info.repo
-    try:
-        local_branch = repo.Branches[target_branch]
-    except Exception:
-        local_branch = None
-
-    if local_branch is not None:
-        try:
-            pygit.libgit.Commands.Checkout(repo, local_branch)
-            return pygit.get_repo(repo_root)
-        except Exception:
-            pass
-
-    if not _git_cli_available():
-        raise Exception(
-            "Installed repo is on branch '{}', but this updater is configured to use '{}'.\n\n"
-            "Git CLI is not available to switch branches automatically.".format(
-                repo_info.branch,
-                _remote_branch(target_branch),
-            )
-        )
-
-    _run_git(repo_root, ["fetch", "origin", target_branch])
-    _run_git(repo_root, ["checkout", "-B", target_branch, _remote_branch(target_branch)])
-    return pygit.get_repo(repo_root)
-
-
-class _DivergenceResult(object):
-    def __init__(self, behind, ahead):
-        self.BehindBy = behind
-        self.AheadBy = ahead
-
-
-def _history_divergence(repo_info, repo_root, target_branch):
-    try:
-        pygit.git_fetch(repo_info)
-        return pygit.compare_branch_heads(repo_info)
-    except Exception:
-        pass
-    if not _git_cli_available():
-        return None
-    try:
-        _run_git(repo_root, ["fetch", "origin", target_branch])
-        behind = int(_git_output(repo_root, ["rev-list", "--count", "HEAD..{}".format(_remote_branch(target_branch))]).strip())
-        ahead  = int(_git_output(repo_root, ["rev-list", "--count", "{}..HEAD".format(_remote_branch(target_branch))]).strip())
-        return _DivergenceResult(behind, ahead)
-    except Exception:
-        return None
-
-
 def _open_latest_release():
     script.open_url(RELEASES_URL)
-
-
-def _show_not_repo_message():
-    update_now = _confirm(
-        "This installation is not a Git clone.\n\n"
-        "WWPTools can still update by downloading the latest GitHub ZIP after Revit closes.\n\n"
-        "Prepare that update now?",
-        TITLE,
-    )
-    if update_now:
-        _prepare_full_zip_update(_extension_root(), DEFAULT_UPDATE_BRANCH)
 
 
 # ---------------------------------------------------------------------------
@@ -449,6 +141,45 @@ def _github_archive_url(repo_root, target_branch):
     return "{}/archive/refs/heads/{}.zip".format(url, target_branch)
 
 
+def _zip_update_command(zip_url, folder):
+    """The line of a .bat that puts the ZIP from GitHub in the place of the extension folder."""
+    return (
+        "powershell -NoProfile -ExecutionPolicy Bypass -Command \""
+        "$ErrorActionPreference = 'Stop'; "
+        # A Revit that was started from PowerShell 7 hands on its modules. Windows PowerShell cannot unpack with those.
+        "$env:PSModulePath = Join-Path $PSHOME 'Modules'; "
+        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; "
+        "$url = '{zip}'; "
+        "$ext = '{ext}'; "
+        "$tmpRoot = Join-Path $env:TEMP ('WWPTools_Update_' + [guid]::NewGuid().ToString('N')); "
+        "$zipPath = Join-Path $tmpRoot 'wwptools.zip'; "
+        "$extract = Join-Path $tmpRoot 'extract'; "
+        "New-Item -ItemType Directory -Force -Path $tmpRoot,$extract | Out-Null; "
+        "try {{ "
+        "  Write-Host '  Downloading from GitHub...'; "
+        "  Invoke-WebRequest -Uri $url -OutFile $zipPath; "
+        "  Expand-Archive -LiteralPath $zipPath -DestinationPath $extract -Force; "
+        "  $src = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1; "
+        "  if (-not $src) {{ throw 'Downloaded ZIP did not contain a folder.' }}; "
+        # The old folder steps aside and goes only when the new one is in place. pyRevit does not load this name.
+        "  $parent = Split-Path $ext -Parent; "
+        "  $old = Join-Path $parent ('WWPTools.old-' + (Get-Date -Format 'yyMMddHHmmss')); "
+        "  if (Test-Path -LiteralPath $ext) {{ Rename-Item -LiteralPath $ext -NewName (Split-Path $old -Leaf) }}; "
+        "  try {{ Move-Item -LiteralPath $src.FullName -Destination $ext }} catch {{ "
+        "    if (Test-Path -LiteralPath $ext) {{ Remove-Item -LiteralPath $ext -Recurse -Force }}; "
+        "    if (Test-Path -LiteralPath $old) {{ Rename-Item -LiteralPath $old -NewName (Split-Path $ext -Leaf) }}; "
+        "    throw "
+        "  }}; "
+        "  Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue; "
+        "  Write-Host '  Extension folder replaced from GitHub ZIP.'; "
+        "}} catch {{ "
+        "  Write-Host ('  The update failed: ' + $_.Exception.Message); exit 1 "
+        "}} finally {{ "
+        "  if (Test-Path -LiteralPath $tmpRoot) {{ Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }} "
+        "}}\""
+    ).format(zip=zip_url.replace("'", "''"), ext=folder.replace("'", "''"))
+
+
 def _write_full_zip_update_bat(extension_root, target_branch):
     """Write a .bat that replaces the full extension folder from GitHub after Revit closes."""
     base_dir = os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()
@@ -465,34 +196,6 @@ def _write_full_zip_update_bat(extension_root, target_branch):
 
     if not zip_url:
         return None
-
-    ps_update = (
-        "powershell -NoProfile -ExecutionPolicy Bypass -Command \""
-        "$ErrorActionPreference = 'Stop'; "
-        "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; "
-        "$url = '{zip}'; "
-        "$ext = '{ext}'; "
-        "$tmpRoot = Join-Path $env:TEMP ('WWPTools_Update_' + [guid]::NewGuid().ToString('N')); "
-        "$zipPath = Join-Path $tmpRoot 'wwptools.zip'; "
-        "$extract = Join-Path $tmpRoot 'extract'; "
-        "New-Item -ItemType Directory -Force -Path $tmpRoot,$extract | Out-Null; "
-        "try {{ "
-        "  Write-Host '  Downloading from GitHub...'; "
-        "  Invoke-WebRequest -Uri $url -OutFile $zipPath; "
-        "  Expand-Archive -LiteralPath $zipPath -DestinationPath $extract -Force; "
-        "  $src = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1; "
-        "  if (-not $src) {{ throw 'Downloaded ZIP did not contain a folder.' }}; "
-        "  if (Test-Path -LiteralPath $ext) {{ Remove-Item -LiteralPath $ext -Recurse -Force }}; "
-        "  Move-Item -LiteralPath $src.FullName -Destination $ext; "
-        "  if (-not (Test-Path -LiteralPath $ext -PathType Container)) {{ throw 'Extension folder was not created.' }}; "
-        "  Write-Host '  Extension folder replaced from GitHub ZIP.'; "
-        "}} finally {{ "
-        "  if (Test-Path -LiteralPath $tmpRoot) {{ Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }} "
-        "}}\""
-    ).format(
-        zip=zip_url.replace("'", "''"),
-        ext=extension_norm.replace("'", "''"),
-    )
 
     lines = [
         "@echo off",
@@ -518,7 +221,7 @@ def _write_full_zip_update_bat(extension_root, target_branch):
         ")",
         "echo  Revit has closed. Starting ZIP update...",
         "echo.",
-        ps_update,
+        _zip_update_command(zip_url, extension_norm),
         "if errorlevel 1 goto :fail",
         "echo.",
         "echo  WWPTools updated successfully.",
@@ -602,37 +305,8 @@ def _write_deferred_update_bat(repo_root, target_branch):
     remote    = "origin/{}".format(target_branch)
     zip_url   = _github_archive_url(repo_root, target_branch) or ""
 
-    # PowerShell command: download zip and replace the full extension folder.
     if zip_url:
-        ps_fallback = (
-            "powershell -NoProfile -ExecutionPolicy Bypass -Command \""
-            "$ErrorActionPreference = 'Stop'; "
-            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; "
-            "$url = '{zip}'; "
-            "$ext = '{ext}'; "
-            "$tmpRoot = Join-Path $env:TEMP ('WWPTools_Update_' + [guid]::NewGuid().ToString('N')); "
-            "$zipPath = Join-Path $tmpRoot 'wwptools.zip'; "
-            "$extract = Join-Path $tmpRoot 'extract'; "
-            "New-Item -ItemType Directory -Force -Path $tmpRoot,$extract | Out-Null; "
-            "try {{ "
-            "  Write-Host '  Downloading from GitHub...'; "
-            "  Invoke-WebRequest -Uri $url -OutFile $zipPath; "
-            "  Expand-Archive -LiteralPath $zipPath -DestinationPath $extract -Force; "
-            "  $src = Get-ChildItem -LiteralPath $extract -Directory | Select-Object -First 1; "
-            "  if (-not $src) {{ throw 'Downloaded ZIP did not contain a folder.' }}; "
-            "  if (Test-Path -LiteralPath $ext) {{ Remove-Item -LiteralPath $ext -Recurse -Force }}; "
-            "  Move-Item -LiteralPath $src.FullName -Destination $ext; "
-            "  if (-not (Test-Path -LiteralPath $ext -PathType Container)) {{ throw 'Extension folder was not created.' }}; "
-            "  Write-Host '  Extension folder replaced from GitHub ZIP.'; "
-            "}} catch {{ "
-            "  Write-Host ('  Download failed: ' + $_.Exception.Message); exit 1 "
-            "}} finally {{ "
-            "  if (Test-Path -LiteralPath $tmpRoot) {{ Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }} "
-            "}}\""
-        ).format(
-            zip=zip_url.replace("'", "''"),
-            ext=repo_norm.replace("'", "''"),
-        )
+        ps_fallback = _zip_update_command(zip_url, repo_norm)
     else:
         ps_fallback = (
             "echo  Cannot determine download URL."
@@ -767,8 +441,24 @@ def _prepare_force_git_clone(temp_clone, ready_file, fail_file, status_file):
         raise
 
 
+def _swap_folder_lines(new_folder, folder):
+    """The lines of a .bat that put new_folder in the place of folder. When that fails, the old one is still there."""
+    return [
+        'set "old={parent}\\WWPTools.old-%RANDOM%"'.format(parent=os.path.dirname(folder)),
+        'if exist "{ext}" move "{ext}" "%old%" >nul'.format(ext=folder),
+        'if exist "{ext}" goto :fail'.format(ext=folder),
+        'move "{new}" "{ext}" >nul'.format(new=new_folder, ext=folder),
+        "if errorlevel 1 (",
+        '  if exist "{ext}" rd /s /q "{ext}"'.format(ext=folder),
+        '  if exist "%old%" move "%old%" "{ext}" >nul'.format(ext=folder),
+        "  goto :fail",
+        ")",
+        'if exist "%old%" rd /s /q "%old%"',
+    ]
+
+
 def _write_force_git_update_bat(prepared_clone, ready_file, fail_file, status_file):
-    """Write a .bat that deletes the installed extension and moves in the prepared git clone."""
+    """Write a .bat that puts the prepared git clone in the place of the installed extension."""
     out_dir = _force_pending_dir()
     bat_path = os.path.normpath(os.path.join(out_dir, "ForceUpdateWWPTools.bat"))
     ext_path = _force_extension_path()
@@ -841,13 +531,8 @@ def _write_force_git_update_bat(prepared_clone, ready_file, fail_file, status_fi
         "  goto :fail",
         ")",
         "if not exist \"{parent}\" mkdir \"{parent}\"".format(parent=ext_parent),
-        "echo  Removing old WWPTools extension...",
-        "if exist \"{ext}\" if not exist \"{ext}\\*\" del /f /q \"{ext}\"".format(ext=ext_path),
-        "if exist \"{ext}\" rd /s /q \"{ext}\"".format(ext=ext_path),
-        "if exist \"{ext}\" goto :fail".format(ext=ext_path),
         "echo  Installing fresh git clone...",
-        'move "{tmp}" "{ext}" >nul'.format(tmp=temp_clone, ext=ext_path),
-        "if errorlevel 1 goto :fail",
+    ] + _swap_folder_lines(temp_clone, ext_path) + [
         "if not exist \"{ext}\\.git\" goto :fail".format(ext=ext_path),
         "echo  Cleaning up temporary files...",
         "if exist \"{tmp}\" rd /s /q \"{tmp}\"".format(tmp=temp_clone),
@@ -1015,68 +700,6 @@ def _launch_force_git_update():
 # Main update flow
 # ---------------------------------------------------------------------------
 
-def _available_update_branches(repo_root, current_branch):
-    branches = []
-    if current_branch:
-        branches.append(current_branch)
-    for branch in SUPPORTED_UPDATE_BRANCHES:
-        if branch not in branches:
-            branches.append(branch)
-
-    if _git_cli_available():
-        try:
-            _run_git(repo_root, ["fetch", "origin", "--prune"])
-            output = _git_output(
-                repo_root,
-                ["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"]
-            )
-            remote_branches = []
-            for line in output.splitlines():
-                value = line.strip()
-                if not value or value == "origin/HEAD" or not value.startswith("origin/"):
-                    continue
-                remote_branches.append(value.split("/", 1)[1])
-            branches = [branch for branch in branches if branch in remote_branches]
-            for branch in remote_branches:
-                if branch in SUPPORTED_UPDATE_BRANCHES and branch not in branches:
-                    branches.append(branch)
-        except Exception:
-            pass
-    return branches or list(SUPPORTED_UPDATE_BRANCHES)
-
-
-def _select_update_branch(repo_info, repo_root):
-    current_branch = str(getattr(repo_info, "branch", "") or "").strip()
-    branches = _available_update_branches(repo_root, current_branch)
-    labels = []
-    label_to_branch = {}
-    for branch in branches:
-        label = branch
-        if branch == current_branch:
-            label += "  (current)"
-        elif branch == "pyrevit-6.1":
-            label += "  (pyRevit 6.1 stable)"
-        elif branch == "pyrevit-6.4":
-            label += "  (pyRevit 6.4+)"
-        labels.append(label)
-        label_to_branch[label] = branch
-
-    try:
-        from pyrevit import forms  # type: ignore
-        selected = forms.SelectFromList.show(
-            labels,
-            title="Select WWPTools Update Branch",
-            button_name="Use Selected Branch",
-            multiselect=False,
-        )
-        if not selected:
-            return None
-        return label_to_branch.get(selected, selected.split()[0])
-    except Exception:
-        if current_branch:
-            return current_branch
-        return branches[0] if branches else "main"
-
 
 def _check_for_updates():
     """Primary update path: check GitHub releases and show the LDM-style
@@ -1089,10 +712,6 @@ def _check_for_updates():
         update_svc.show_check_failed(str(e))
         return
 
-    if release is None:
-        update_svc.show_up_to_date()
-        return
-
     installed = update_svc.get_installed_version()
     if not update_svc.is_newer(release.version, installed):
         update_svc.show_up_to_date()
@@ -1103,6 +722,12 @@ def _check_for_updates():
 
 def main():
     repo_root = _extension_root()
+    if FORCE_GENERATE_UPDATER or MANUAL_GENERATE_UPDATER:
+        import WWP_update_service as update_svc
+        message = update_svc.code_folder_message(repo_root)
+        if message:
+            _alert(message)
+            return
     repo_info = _discover_repo(repo_root)
     if FORCE_GENERATE_UPDATER:
         _launch_force_git_update()

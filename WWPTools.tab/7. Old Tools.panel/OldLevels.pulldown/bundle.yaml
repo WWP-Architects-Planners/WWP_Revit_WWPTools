@@ -1,9 +1,8 @@
 title: "Levels\nand Views (old)"
 tooltip: |
-  Manage Levels
+  Make views for levels.
 help_url: "https://wwparchitects.gitbook.io/wwparchitects/software/wwptools/old-tools/1-setup/levels-setup"
 author: "Jason Tian"
 layout:
-  - "SetupLevels"
   - "CreateViewsFromlevel"
   - "PropagateViewsToLevels"
