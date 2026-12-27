@@ -5,6 +5,20 @@ All notable changes to WWPTools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1] - 2026-12-27
+
+### Added
+- **Excel Export:** a **+** above the list at the left opens the same menu as New.
+
+### Changed
+- **Excel Export:** New > "Schedule, as Revit shows it" opens a list to pick the schedule from. Before, you had to look for it at the right.
+- **Excel Export:** a category export with the columns of a schedule now also takes its rows, in the same order. Turn off "Only the rows of the schedule" to get every element of the category.
+
+### Fixed
+- **Excel Export, columns of a schedule:**
+  - Combined fields, such as a drawing number made of several parameters, are filled. Before, they were left out.
+  - When a model has two parameters with the same name, the one of the schedule is read. Before, it could be the other one, for example with only zeros.
+
 ## [3.1.0] - 2026-12-27
 
 ### Changed
