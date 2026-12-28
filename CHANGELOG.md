@@ -5,6 +5,15 @@ All notable changes to WWPTools will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.2] - 2026-12-27
+
+### Changed
+- **Excel Export, Add columns:** the list has three groups: Project Information, Instance parameters (each element has its own value) and Type parameters (shared by all elements of a type).
+- **Excel Export, category:** a value that is empty in Revit stays empty. Before, an empty number, length or Yes/No arrived as 0, as if somebody had entered it.
+
+### Fixed
+- **Excel Export, category:** whole numbers of 2 and more, such as a number of occupants, arrive as numbers. Before, only 0 and 1 did and the rest was text, so a sum in Excel left them out.
+
 ## [3.1.1] - 2026-12-27
 
 ### Added
